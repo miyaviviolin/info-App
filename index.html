@@ -46,9 +46,12 @@
     .bottom-bar { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
     .bottom-bar .btn { flex: 1; padding: 12px 10px; }
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100; }
-    .modal-body { width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; background: #e3f2f6; border-radius: 22px; padding: 18px; box-shadow: 8px 8px 16px #9fb8c0; }
-    select, input[type="text"], textarea { width: 100%; padding: 10px; border: none; border-radius: 12px; background: #e3f2f6; box-shadow: inset 3px 3px 6px #c1d5dc, inset -3px -3px 6px #ffffff; margin: 6px 0 12px; font-size: 15px; color: #3b4d59; }
-    .memo-card { padding: 12px; margin-bottom: 12px; border-radius: 16px; background: #e3f2f6; box-shadow: 4px 4px 8px #c1d5dc, -4px -4px 8px #ffffff; }
+    .modal-body { width: 100%; max-width: 440px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; background: #e3f2f6; border-radius: 22px; padding: 18px; box-shadow: 8px 8px 16px #9fb8c0; }
+    .modal-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding-right: 4px; min-height: 0; }
+    .modal-footer { display: flex; gap: 10px; padding-top: 12px; margin-top: 8px; border-top: 1px solid #c1d5dc; flex-shrink: 0; }
+    select, input[type="text"], textarea { width: 100%; max-width: 100%; padding: 10px; border: none; border-radius: 12px; background: #e3f2f6; box-shadow: inset 3px 3px 6px #c1d5dc, inset -3px -3px 6px #ffffff; margin: 6px 0 12px; font-size: 15px; color: #3b4d59; }
+    textarea { resize: none; }
+    .memo-card { padding: 12px; margin-bottom: 12px; border-radius: 16px; background: #e3f2f6; box-shadow: 4px 4px 8px #c1d5dc, -4px -4px 8px #ffffff; word-break: break-word; }
     .memo-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: bold; color: #2b6cb0; margin-bottom: 6px; }
     .memo-text { font-size: 14px; white-space: pre-wrap; line-height: 1.5; margin-bottom: 8px; }
     .memo-img { max-width: 100%; max-height: 220px; border-radius: 10px; display: block; margin: 6px 0; cursor: pointer; }
@@ -60,7 +63,8 @@
       body { background: #fff !important; padding: 0 !important; }
       #app-box, #staff-modal, .no-print { display: none !important; }
       .modal { position: static !important; background: #fff !important; display: block !important; padding: 0 !important; }
-      .modal-body { max-width: 100% !important; max-height: none !important; box-shadow: none !important; background: #fff !important; padding: 0 !important; }
+      .modal-body { max-width: 100% !important; max-height: none !important; box-shadow: none !important; background: #fff !important; padding: 0 !important; overflow: visible !important; }
+      .modal-scroll { overflow: visible !important; }
       .memo-card { box-shadow: none !important; border: 1px solid #cbd5e0 !important; background: #fff !important; break-inside: avoid; }
     }
   </style>
@@ -89,37 +93,36 @@
       <button type="button" class="btn" id="manage-staff-btn">職員の登録・削除</button>
     </div>
   </div>
-
   <div class="modal" id="day-modal">
     <div class="modal-body">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-shrink:0;">
         <h3 id="d-title" style="margin:0; color:#2b6cb0;"></h3>
         <button type="button" class="btn no-print" id="print-btn" style="padding:6px 12px; font-size:12px;">🖨 印刷 / PDF</button>
       </div>
-      <div id="memo-list"></div>
+      <div class="modal-scroll">
+        <div id="memo-list"></div>
 
-      <div class="no-print" style="margin-top:14px; padding-top:12px; border-top:2px dashed #c1d5dc;">
-        <div style="font-size:13px; font-weight:bold; color:#2b6cb0; margin-bottom:4px;">＋ 新しい伝達事項を入力</div>
-        <select id="author"><option value="">-- 投稿者を選択 --</option></select>
-        <textarea id="memo-input" rows="3" placeholder="伝達事項を入力してください..."></textarea>
-        <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">📎 写真・PDF添付（任意）</label>
+        <div class="no-print" style="margin-top:14px; padding-top:12px; border-top:2px dashed #c1d5dc;">
+          <div style="font-size:13px; font-weight:bold; color:#2b6cb0; margin-bottom:4px;">＋ 新しい伝達事項を入力</div>
+          <select id="author"><option value="">-- 投稿者を選択 --</option></select>
+          <textarea id="memo-input" rows="3" placeholder="伝達事項を入力してください..."></textarea>
+          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">📎 写真・PDF添付（任意）</label>
 
-      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
-        <input type="file" id="file-input" accept="image/*,application/pdf" style="font-size:13px; max-width:210px; margin:0;">
-        <button type="button" class="btn btn-danger" id="clear-file-btn" style="display:none; white-space:nowrap;">✕ ファイル選択解除</button>
-      </div>
-
-
-        <div style="display:flex; gap:10px;">
-          <button type="button" class="btn" id="d-close" style="flex:1;">閉じる</button>
-          <button type="button" class="btn btn-primary" id="save-memo" style="flex:1;">登録する</button>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+            <input type="file" id="file-input" accept="image/*,application/pdf" style="font-size:13px; max-width:210px; margin:0;">
+            <button type="button" class="btn btn-danger" id="clear-file-btn" style="display:none; white-space:nowrap;">✕ ファイル選択解除</button>
+          </div>
         </div>
+      </div>
+      <div class="modal-footer no-print">
+        <button type="button" class="btn" id="d-close" style="flex:1;">閉じる</button>
+        <button type="button" class="btn btn-primary" id="save-memo" style="flex:1;">登録する</button>
       </div>
     </div>
   </div>
 
   <div class="modal" id="staff-modal">
-    <div class="modal-body">
+    <div class="modal-body" style="overflow-y:auto;">
       <h3 style="margin:0 0 14px; text-align:center;">職員の登録・削除</h3>
       <label style="font-size:12px; font-weight:bold;">新しい職員を追加</label>
       <div style="display:flex; gap:8px; margin-top:6px; margin-bottom:16px;">
@@ -135,7 +138,7 @@
     var BASE = "https://" + "krwddlhwqkgggyxdcncn" + ".supabase.co";
     var SB_URL = BASE + "/rest/v1";
     var SB_KEY = "sb_publishable_nfJsyzjRbQ8jeIHgVHwoqg_-B1glb0G";
-    var cur = new Date(), selDate = "", memos = [], staffs = [], holidays = {}, customClosed = {}, isEditClosed = false;
+    var cur = new Date(), selDate = "", memos = new Array(), staffs = new Array(), holidays = {}, customClosed = {}, isEditClosed = false;
 
     fetch("https://" + "holidays-jp.github.io" + "/api/v1/date.json").then(function(r){ return r.json(); }).then(function(d){ holidays = d; draw(); }).catch(function(){});
 
@@ -150,7 +153,7 @@
     function isDayClosed(ds, dow) { return customClosed[ds] !== undefined ? customClosed[ds] : (dow === 0 || dow === 3 || Boolean(holidays[ds])); }
     function hasUnread(m) {
       if (staffs.length === 0) return false;
-      var readList = Array.isArray(m.read_by) ? m.read_by : [];
+      var readList = Array.isArray(m.read_by) ? m.read_by : new Array();
       return staffs.some(function(s){ return readList.indexOf(s.name) === -1; });
     }
 
@@ -158,7 +161,7 @@
       var y = cur.getFullYear(), m = cur.getMonth();
       document.getElementById("ym").innerText = y + "年 " + (m + 1) + "月";
       var cal = document.getElementById("cal");
-      cal.innerHTML = ["日","月","火","水","木","金","土"].map(function(d){ return '<div class="dow">' + d + '</div>'; }).join("");
+      cal.innerHTML = new Array("日","月","火","水","木","金","土").map(function(d){ return '<div class="dow">' + d + '</div>'; }).join("");
       var first = new Date(y, m, 1).getDay(), last = new Date(y, m + 1, 0).getDate();
       for (var i = 0; i < first; i++) cal.innerHTML += '<div></div>';
       for (var d = 1; d <= last; d++) {
@@ -202,7 +205,7 @@
         return;
       }
       box.innerHTML = dayMemos.map(function(m) {
-        var readList = Array.isArray(m.read_by) ? m.read_by : [];
+        var readList = Array.isArray(m.read_by) ? m.read_by : new Array();
         var fileHtml = "";
         if (m.file_url) {
           if (m.file_type && m.file_type.indexOf("image") === 0) {
@@ -224,7 +227,7 @@
     async function toggleRead(memoId, staffName) {
       var target = memos.find(function(x){ return x.id === memoId; });
       if (!target) return;
-      var list = Array.isArray(target.read_by) ? target.read_by.slice() : [];
+      var list = Array.isArray(target.read_by) ? target.read_by.slice() : new Array();
       var idx = list.indexOf(staffName);
       if (idx === -1) list.push(staffName); else list.splice(idx, 1);
       await api("/memos?id=eq." + memoId, { method: "PATCH", body: JSON.stringify({ read_by: list }) });
@@ -274,12 +277,11 @@
           if (!upRes.ok) throw new Error("ファイル送信失敗: " + await upRes.text());
           fileUrl = BASE + "/storage/v1/object/public/attachments/" + path;
         }
-        var res = await api("/memos", { method: "POST", body: JSON.stringify({ date: selDate, author: author, body: body, file_url: fileUrl, file_name: fileName, file_type: fileType, read_by: [author] }) });
+        var res = await api("/memos", { method: "POST", body: JSON.stringify({ date: selDate, author: author, body: body, file_url: fileUrl, file_name: fileName, file_type: fileType, read_by: new Array(author) }) });
         if (!res.ok) throw new Error(await res.text());
         document.getElementById("memo-input").value = "";
         fileInput.value = "";
         document.getElementById("clear-file-btn").style.display = "none";
-
         await loadAll();
       } catch (e) { alert("エラー: " + e.message); }
       btn.disabled = false; btn.innerText = "登録する";
@@ -312,8 +314,6 @@
     };
     document.getElementById("file-input").onchange = function() { document.getElementById("clear-file-btn").style.display = this.files.length > 0 ? "inline-block" : "none"; };
     document.getElementById("clear-file-btn").onclick = function() { document.getElementById("file-input").value = ""; this.style.display = "none"; };
-
-    
   </script>
 </body>
 </html>
