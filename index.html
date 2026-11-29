@@ -171,7 +171,8 @@
           '<div style="margin-top:6px;font-size:14px;white-space:pre-wrap;line-height:1.45;">' + p.content.replace(/</g,"&lt;") + '</div>' + fileHtml + '<div class="chk-row">' + chks + '</div></div>';
       }).join("");
     }
-    async function loadAll() {
+
+        async function loadAll() {
       try {
         var r1 = await api("/staff?select=*"); if (!r1.ok) throw new Error(await r1.text()); staffs = await r1.json();
         var sel = document.getElementById("staff-sel"), old = sel.value;
@@ -180,9 +181,13 @@
         document.getElementById("del-box").innerHTML = staffs.length ? staffs.map(function(s){
           return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin-bottom:6px;border-radius:12px;box-shadow:inset 2px 2px 5px #c1cbd6;"><span>' + s.name + '</span><button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="delS(\'' + s.name + '\')">削除</button></div>';
         }).join("") : '<p style="font-size:13px;color:#7a8b9e;text-align:center;">登録されている職員はいません</p>';
-        var r2 = await api("/announcements?select=*&order=id.asc"); if (!r2.ok) throw new Error(await r2.text()); posts = await r2.json();
-        var r3 = await api("/clinic_settings?select=*"); if (r3.ok) { var cfg = await r3.json(); var wRow = cfg.find(function(x){ return x.key === "closed_weekdays"; }); if (wRow) regDays = wRow.val.split(",").filter(Boolean).map(Number); }
-        var r4 = await api("/clinic_special_dates?select=*"); if (r4.ok) spDates = await r4.json();
+        var r2 = await api("/memos?select=*&order=id.asc"); if (!r2.ok) throw new Error(await r2.text()); posts = await r2.json();
+        var r3 = await api("/closed_dates?select=*");
+        if (r3.ok) {
+          var cd = await r3.json();
+          regDays = cd.filter(function(x){ return x.type === "weekday"; }).map(function(x){ return Number(x.val); });
+          spDates = cd.filter(function(x){ return x.type === "date"; }).map(function(x){ return { date_str: x.val, is_closed: x.is_closed !== false }; });
+        }
         renderCal();
         if (document.getElementById("day-modal").style.display === "flex") renderDayPosts();
         document.getElementById("status").innerText = "";
@@ -194,9 +199,9 @@
       var p = posts.find(function(x){ return x.id === id; }); if (!p) return;
       var arr = p.checked_by ? p.checked_by.split(",").filter(Boolean) : new Array();
       var idx = arr.indexOf(sName); if (idx === -1) arr.push(sName); else arr.splice(idx, 1);
-      await api("/announcements?id=eq." + id, { method: "PATCH", body: JSON.stringify({ checked_by: arr.join(",") }) }); await loadAll();
+      await api("/memos?id=eq." + id, { method: "PATCH", body: JSON.stringify({ checked_by: arr.join(",") }) }); await loadAll();
     }
-    async function delPost(id) { if (confirm("この伝達事項を削除しますか？")) { await api("/announcements?id=eq." + id, { method: "DELETE" }); await loadAll(); } }
+    async function delPost(id) { if (confirm("この伝達事項を削除しますか？")) { await api("/memos?id=eq." + id, { method: "DELETE" }); await loadAll(); } }
     document.getElementById("save-btn").onclick = async function() {
       var author = document.getElementById("staff-sel").value, text = document.getElementById("msg-text").value.trim(), fileInp = document.getElementById("msg-file");
       if (!author) return alert("発信者を選択してください"); if (!text && !fileInp.files.length) return alert("内容またはファイルを入力してください");
@@ -206,7 +211,7 @@
         fName = f.name; fType = f.type;
         fData = await new Promise(function(res){ var r = new FileReader(); r.onload = function(){ res(r.result); }; r.readAsDataURL(f); });
       }
-      var res = await api("/announcements", { method: "POST", body: JSON.stringify({ date_str: selectedStr, author_name: author, content: text, file_data: fData, file_name: fName, file_type: fType }) });
+      var res = await api("/memos", { method: "POST", body: JSON.stringify({ date_str: selectedStr, author_name: author, content: text, file_data: fData, file_name: fName, file_type: fType }) });
       if (!res.ok) return alert("保存エラー: " + await res.text());
       document.getElementById("msg-text").value = ""; fileInp.value = ""; await loadAll();
     };
@@ -225,11 +230,16 @@
       });
       document.getElementById("hol-modal").style.display = "flex";
     };
-    async function toggleWd(i) { var idx = regDays.indexOf(i); if (idx === -1) regDays.push(i); else regDays.splice(idx, 1); await api("/clinic_settings?key=eq.closed_weekdays", { method: "PATCH", body: JSON.stringify({ val: regDays.join(",") }) }); await loadAll(); document.getElementById("open-hol-btn").onclick(); }
+    async function toggleWd(i) {
+      if (regDays.indexOf(i) !== -1) await api("/closed_dates?type=eq.weekday&val=eq." + i, { method: "DELETE" });
+      else await api("/closed_dates", { method: "POST", body: JSON.stringify({ type: "weekday", val: String(i) }) });
+      await loadAll(); document.getElementById("open-hol-btn").onclick();
+    }
     document.getElementById("sp-toggle-btn").onclick = async function() {
       var ds = document.getElementById("sp-date").value; if (!ds) return alert("日付を選んでください");
       var d = new Date(ds), nextState = !isOff(d.getFullYear(), d.getMonth(), d.getDate(), d.getDay());
-      await api("/clinic_special_dates", { method: "POST", headers: { "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify({ date_str: ds, is_closed: nextState }) });
+      await api("/closed_dates?type=eq.date&val=eq." + ds, { method: "DELETE" });
+      await api("/closed_dates", { method: "POST", body: JSON.stringify({ type: "date", val: ds, is_closed: nextState }) });
       await loadAll(); alert(ds + " を「" + (nextState ? "休診" : "診療") + "」に変更しました");
     };
     document.getElementById("hol-close").onclick = function() { document.getElementById("hol-modal").style.display = "none"; };
