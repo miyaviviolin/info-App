@@ -14,107 +14,131 @@
       x.fillStyle = g; x.fillRect(0, 0, 512, 512);
       x.fillStyle = "#ffffff"; x.font = "900 185px sans-serif";
       x.textAlign = "center"; x.textBaseline = "middle";
-      x.shadowColor = "rgba(0,30,90,0.35)"; x.shadowBlur = 18; x.shadowOffsetY = 8;
+      x.shadowColor = "rgba(0,30,110,0.35)"; x.shadowBlur = 18; x.shadowOffsetY = 8;
       x.fillText("291", 256, 268);
       document.getElementById("app-icon").href = c.toDataURL("image/png");
     }, 500);
   </script>
   <style>
     * { box-sizing: border-box; font-family: sans-serif; }
-    body { margin: 0; padding: 14px; background: #e3ecf5; color: #364556; display: flex; justify-content: center; min-height: 100vh; touch-action: manipulation; }
-    .box { width: 100%; max-width: 720px; background: #e3ecf5; border-radius: 26px; padding: 18px; box-shadow: 10px 10px 20px #c1cbd6, -10px -10px 20px #ffffff; }
-    .btn { background: #e3ecf5; border: none; border-radius: 14px; padding: 10px 16px; font-weight: bold; color: #364556; cursor: pointer; box-shadow: 4px 4px 8px #c1cbd6, -4px -4px 8px #ffffff; font-size: 14px; }
-    .btn:active { box-shadow: inset 3px 3px 6px #c1cbd6, inset -3px -3px 6px #ffffff; }
-    .btn-primary { background: #4a90e2; color: #fff; }
-    .btn-del { background: #feb2b2; color: #4a3b3e; padding: 4px 10px; font-size: 12px; }
-    .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 10px; }
-    .day { min-height: 68px; border-radius: 14px; padding: 6px 4px; text-align: center; cursor: pointer; box-shadow: 4px 4px 8px #c1cbd6, -4px -4px 8px #ffffff; display: flex; flex-direction: column; align-items: center; }
-    .day.off { box-shadow: inset 3px 3px 6px #c1cbd6, inset -3px -3px 6px #ffffff; color: #8c9bae; cursor: default; }
-    .dots { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; margin-top: auto; padding-bottom: 2px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: #e53e3e; }
-    .dot.done { background: #48bb78; }
+    body { margin: 0; padding: 14px; background: #e3f2f6; color: #3b4d59; display: flex; justify-content: center; touch-action: manipulation; }
+    .box { width: 100%; max-width: 720px; background: #e3f2f6; border-radius: 24px; padding: 18px; box-shadow: 8px 8px 16px #c1d5dc, -8px -8px 16px #ffffff; }
+    h1 { text-align: center; font-size: 19px; color: #2b6cb0; margin: 0 0 8px; text-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+    .legend { display: flex; justify-content: center; gap: 12px; font-size: 12px; margin-bottom: 10px; font-weight: bold; }
+    .legend span { display: flex; align-items: center; gap: 4px; }
+    .dot-sample { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+    #status { text-align: center; font-size: 12px; color: #e53e3e; margin-bottom: 6px; font-weight: bold; }
+    #edit-banner { display: none; text-align: center; background: #fed7d7; color: #c53030; padding: 8px; border-radius: 12px; font-size: 13px; font-weight: bold; margin-bottom: 10px; }
+    .nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .btn { background: #e3f2f6; border: none; border-radius: 14px; padding: 10px 14px; font-weight: bold; color: #3b4d59; cursor: pointer; box-shadow: 4px 4px 8px #c1d5dc, -4px -4px 8px #ffffff; font-size: 13px; }
+    .btn:active { box-shadow: inset 3px 3px 6px #c1d5dc, inset -3px -3px 6px #ffffff; }
+    .btn-primary { background: #4facfe; color: #fff; }
+    .btn-danger { background: #ffb7b2; color: #3b4d59; padding: 4px 9px; font-size: 11px; }
+    .btn-active-edit { background: #fc8181; color: #fff; box-shadow: inset 3px 3px 6px rgba(0,0,0,0.15); }
+    .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .dow { text-align: center; font-size: 12px; font-weight: bold; padding: 4px; color: #5a7180; }
+    .day { height: 84px; background: #e3f2f6; border-radius: 12px; padding: 8px 4px; box-shadow: 3px 3px 6px #c1d5dc, -3px -3px 6px #ffffff; cursor: pointer; font-size: 13px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+    .day.closed { background: #d2e3e8; box-shadow: inset 2px 2px 5px #b8ccd2, inset -2px -2px 5px #f2f9fb; color: #8fa6b2; cursor: not-allowed; }
+    .edit-mode .day { cursor: pointer !important; border: 2px dashed #fc8181; }
+    .dots { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; min-height: 16px; align-items: center; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: #4facfe; box-shadow: 1px 1px 2px rgba(0,0,0,0.2); }
+    .dot.unread { background: #ff4b2b; box-shadow: 0 0 6px rgba(255,75,43,0.6); }
+    .bottom-bar { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
+    .bottom-bar .btn { flex: 1; padding: 12px 10px; }
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100; }
-    .modal-body { width: 100%; max-width: 500px; max-height: 88vh; display: flex; flex-direction: column; background: #e3ecf5; border-radius: 24px; padding: 18px 20px; box-shadow: 8px 8px 16px #9aa4b0; overflow: hidden; }
-    .modal-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding-right: 4px; min-height: 0; }
-    .modal-footer { display: flex; gap: 10px; padding-top: 12px; margin-top: 8px; border-top: 1px solid #cbd6e2; flex-shrink: 0; }
-    select, textarea { width: 100%; max-width: 100%; padding: 11px; border: none; border-radius: 14px; background: #e3ecf5; box-shadow: inset 3px 3px 6px #c1cbd6, inset -3px -3px 6px #ffffff; font-size: 15px; margin: 6px 0 12px; color: #364556; }
-    textarea { height: 78px; resize: none; }
-    input[type="file"] { width: 100%; max-width: 100%; font-size: 13px; margin-top: 4px; }
-    .post-card { padding: 12px; border-radius: 16px; margin-bottom: 10px; box-shadow: 3px 3px 6px #c1cbd6, -3px -3px 6px #ffffff; word-break: break-word; }
-    .chk-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #cbd6e2; }
-    .chk-label { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: bold; cursor: pointer; }
-    .chk-label input { width: 17px; height: 17px; accent-color: #48bb78; }
-    .attach-img { max-width: 100%; max-height: 180px; border-radius: 10px; margin-top: 8px; cursor: pointer; display: block; }
+    .modal-body { width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; background: #e3f2f6; border-radius: 22px; padding: 18px; box-shadow: 8px 8px 16px #9fb8c0; }
+    select, input[type="text"], textarea { width: 100%; padding: 10px; border: none; border-radius: 12px; background: #e3f2f6; box-shadow: inset 3px 3px 6px #c1d5dc, inset -3px -3px 6px #ffffff; margin: 6px 0 12px; font-size: 15px; color: #3b4d59; }
+    .memo-card { padding: 12px; margin-bottom: 12px; border-radius: 16px; background: #e3f2f6; box-shadow: 4px 4px 8px #c1d5dc, -4px -4px 8px #ffffff; }
+    .memo-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: bold; color: #2b6cb0; margin-bottom: 6px; }
+    .memo-text { font-size: 14px; white-space: pre-wrap; line-height: 1.5; margin-bottom: 8px; }
+    .memo-img { max-width: 100%; max-height: 220px; border-radius: 10px; display: block; margin: 6px 0; cursor: pointer; }
+    .pdf-link { display: inline-block; background: #fff; color: #2b6cb0; padding: 7px 12px; border-radius: 10px; font-size: 13px; font-weight: bold; text-decoration: none; box-shadow: 2px 2px 5px #c1d5dc; margin: 4px 0; }
+    .read-area { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #c9dce2; }
+    .read-chip { display: flex; align-items: center; gap: 4px; font-size: 12px; padding: 4px 8px; border-radius: 8px; background: #d6e8ed; cursor: pointer; font-weight: bold; }
+    .read-chip.checked { background: #b5ead7; color: #22543d; }
+    @media print {
+      body { background: #fff !important; padding: 0 !important; }
+      #app-box, #staff-modal, .no-print { display: none !important; }
+      .modal { position: static !important; background: #fff !important; display: block !important; padding: 0 !important; }
+      .modal-body { max-width: 100% !important; max-height: none !important; box-shadow: none !important; background: #fff !important; padding: 0 !important; }
+      .memo-card { box-shadow: none !important; border: 1px solid #cbd5e0 !important; background: #fff !important; break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
-  <div class="box">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <button type="button" class="btn" id="prev-btn">◀ 前月</button>
-      <h2 id="month-label" style="margin:0; font-size:20px;"></h2>
-      <button type="button" class="btn" id="next-btn">次月 ▶</button>
+  <div class="box" id="app-box">
+    <h1>🦷 伝達事項 共有カレンダー</h1>
+    <div class="legend">
+      <span><i class="dot-sample" style="background:#ff4b2b;"></i>未読あり</span>
+      <span><i class="dot-sample" style="background:#4facfe;"></i>全員既読</span>
+      <span style="color:#8fa6b2;">■休診</span>
     </div>
-    <div id="status" style="color:#e53e3e; font-size:12px; font-weight:bold; text-align:center;"></div>
-    <div class="grid" id="cal"></div>
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; flex-wrap:wrap; gap:8px;">
-      <div style="font-size:12px; font-weight:bold;"><span style="color:#e53e3e;">●</span> 未完了あり　<span style="color:#48bb78;">●</span> 全員確認済</div>
-      <div style="display:flex; gap:8px;">
-        <button type="button" class="btn" id="open-staff-btn">職員の登録・削除</button>
-        <button type="button" class="btn" id="open-hol-btn">休診日設定</button>
+    <div id="status"></div>
+    <div id="edit-banner">休診日編集モード中：日付をタップして切替（もう一度下のボタンで終了）</div>
+    <div class="nav">
+      <button type="button" class="btn" id="prev">◀ 前月</button>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <strong id="ym" style="font-size:18px;"></strong>
+        <button type="button" class="btn" id="today-btn" style="padding:6px 10px; font-size:12px;">今月</button>
       </div>
+      <button type="button" class="btn" id="next">次月 ▶</button>
+    </div>
+    <div class="grid" id="cal"></div>
+    <div class="bottom-bar">
+      <button type="button" class="btn" id="toggle-closed-btn">休診日の追加・削除</button>
+      <button type="button" class="btn" id="manage-staff-btn">職員の登録・削除</button>
     </div>
   </div>
+
   <div class="modal" id="day-modal">
     <div class="modal-body">
-      <h3 id="modal-date" style="margin:0 0 10px; text-align:center; flex-shrink:0;"></h3>
-      <div class="modal-scroll">
-        <div id="post-list"></div>
-        <div style="border-top:2px dashed #cbd6e2; padding-top:10px; margin-top:6px;">
-          <div style="font-size:13px; font-weight:bold; color:#4a90e2;">＋ 新しい伝達事項を入力</div>
-          <select id="staff-sel"><option value="">-- 発信者を選択 --</option></select>
-          <textarea id="msg-text" placeholder="伝達事項を入力してください..."></textarea>
-          <label style="font-size:12px; font-weight:bold;">📎 写真・PDF添付（任意）</label>
-          <input type="file" id="msg-file" accept="image/*,application/pdf">
-        </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 id="d-title" style="margin:0; color:#2b6cb0;"></h3>
+        <button type="button" class="btn no-print" id="print-btn" style="padding:6px 12px; font-size:12px;">🖨 印刷 / PDF</button>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn" id="day-close" style="flex:1;">閉じる</button>
-        <button type="button" class="btn btn-primary" id="save-btn" style="flex:1;">登録する</button>
+      <div id="memo-list"></div>
+
+      <div class="no-print" style="margin-top:14px; padding-top:12px; border-top:2px dashed #c1d5dc;">
+        <div style="font-size:13px; font-weight:bold; color:#2b6cb0; margin-bottom:4px;">＋ 新しい伝達事項を入力</div>
+        <select id="author"><option value="">-- 投稿者を選択 --</option></select>
+        <textarea id="memo-input" rows="3" placeholder="伝達事項を入力してください..."></textarea>
+        <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">📎 写真・PDF添付（任意）</label>
+
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+        <input type="file" id="file-input" accept="image/*,application/pdf" style="font-size:13px; max-width:210px; margin:0;">
+        <button type="button" class="btn btn-danger" id="clear-file-btn" style="display:none; white-space:nowrap;">✕ ファイル選択解除</button>
+      </div>
+
+
+        <div style="display:flex; gap:10px;">
+          <button type="button" class="btn" id="d-close" style="flex:1;">閉じる</button>
+          <button type="button" class="btn btn-primary" id="save-memo" style="flex:1;">登録する</button>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="modal" id="staff-modal">
-    <div class="modal-body" style="max-width:400px;">
-      <h3 style="margin:0 0 12px; text-align:center;">職員の登録・削除</h3>
-      <div style="display:flex; gap:8px; margin-bottom:12px;">
-        <input type="text" id="new-name" placeholder="例：山田 太郎" style="width:100%; padding:10px; border:none; border-radius:12px; background:#e3ecf5; box-shadow:inset 3px 3px 6px #c1cbd6;">
-        <button type="button" class="btn btn-primary" id="add-staff-btn" style="white-space:nowrap;">追加</button>
+    <div class="modal-body">
+      <h3 style="margin:0 0 14px; text-align:center;">職員の登録・削除</h3>
+      <label style="font-size:12px; font-weight:bold;">新しい職員を追加</label>
+      <div style="display:flex; gap:8px; margin-top:6px; margin-bottom:16px;">
+        <input type="text" id="new-name" placeholder="例：山田 太郎" style="margin:0;">
+        <button type="button" class="btn btn-primary" id="add-btn" style="white-space:nowrap;">追加</button>
       </div>
-      <div id="del-box" style="max-height:180px; overflow-y:auto; margin-bottom:12px;"></div>
+      <label style="font-size:12px; font-weight:bold;">登録済み職員一覧（削除）</label>
+      <div id="del-box" style="max-height:180px; overflow-y:auto; margin:8px 0 16px;"></div>
       <button type="button" class="btn" id="staff-close" style="width:100%;">閉じる</button>
     </div>
   </div>
-  <div class="modal" id="hol-modal">
-    <div class="modal-body" style="max-width:400px;">
-      <h3 style="margin:0 0 12px; text-align:center;">休診日設定</h3>
-      <label style="font-size:13px; font-weight:bold;">定休曜日（毎月自動適用）</label>
-      <div id="wd-box" style="display:flex; gap:6px; justify-content:space-between; margin:8px 0 16px;"></div>
-      <label style="font-size:13px; font-weight:bold;">臨時休診・診療日の個別切替</label>
-      <div style="display:flex; gap:8px; margin:8px 0 16px;">
-        <input type="date" id="sp-date" style="flex:1; padding:10px; border:none; border-radius:12px; background:#e3ecf5; box-shadow:inset 3px 3px 6px #c1cbd6;">
-        <button type="button" class="btn btn-primary" id="sp-toggle-btn">切替</button>
-      </div>
-      <button type="button" class="btn" id="hol-close" style="width:100%;">閉じる</button>
-    </div>
-  </div>
-
   <script>
-    var SB_URL = "https://" + "krwddlhwqkgggyxdcncn" + ".supabase.co/rest/v1";
+    var BASE = "https://" + "krwddlhwqkgggyxdcncn" + ".supabase.co";
+    var SB_URL = BASE + "/rest/v1";
     var SB_KEY = "sb_publishable_nfJsyzjRbQ8jeIHgVHwoqg_-B1glb0G";
-    var viewDate = new Date(), selectedStr = "";
-    var staffs = new Array(), posts = new Array(), regDays = new Array(), spDates = new Array();
-    var fixedHols = new Array("01-01","01-02","01-03","02-11","02-23","04-29","05-03","05-04","05-05","08-11","11-03","11-23");
+    var cur = new Date(), selDate = "", memos = [], staffs = [], holidays = {}, customClosed = {}, isEditClosed = false;
+
+    fetch("https://" + "holidays-jp.github.io" + "/api/v1/date.json").then(function(r){ return r.json(); }).then(function(d){ holidays = d; draw(); }).catch(function(){});
+
     function api(path, opt) {
       opt = opt || {};
       var h = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" };
@@ -122,127 +146,174 @@
       opt.headers = h;
       return fetch(SB_URL + path, opt);
     }
-    function isOff(y, m, d, wd) {
-      var ds = y + "-" + String(m+1).padStart(2,"0") + "-" + String(d).padStart(2,"0");
-      var sp = spDates.find(function(x){ return x.date_str === ds; });
-      if (sp) return sp.is_closed;
-      return regDays.indexOf(wd) !== -1 || fixedHols.indexOf(ds.slice(5)) !== -1;
+
+    function isDayClosed(ds, dow) { return customClosed[ds] !== undefined ? customClosed[ds] : (dow === 0 || dow === 3 || Boolean(holidays[ds])); }
+    function hasUnread(m) {
+      if (staffs.length === 0) return false;
+      var readList = Array.isArray(m.read_by) ? m.read_by : [];
+      return staffs.some(function(s){ return readList.indexOf(s.name) === -1; });
     }
-    function renderCal() {
-      var y = viewDate.getFullYear(), m = viewDate.getMonth();
-      document.getElementById("month-label").innerText = y + "年 " + (m + 1) + "月";
-      var cal = document.getElementById("cal"); cal.innerHTML = "";
-      new Array("日","月","火","水","木","金","土").forEach(function(w, i) {
-        var c = i === 0 ? "#e53e3e" : (i === 6 ? "#3182ce" : "#364556");
-        cal.innerHTML += '<div style="text-align:center;font-size:12px;font-weight:bold;color:' + c + '">' + w + '</div>';
-      });
+
+    function draw() {
+      var y = cur.getFullYear(), m = cur.getMonth();
+      document.getElementById("ym").innerText = y + "年 " + (m + 1) + "月";
+      var cal = document.getElementById("cal");
+      cal.innerHTML = ["日","月","火","水","木","金","土"].map(function(d){ return '<div class="dow">' + d + '</div>'; }).join("");
       var first = new Date(y, m, 1).getDay(), last = new Date(y, m + 1, 0).getDate();
-      for (var i = 0; i < first; i++) cal.innerHTML += "<div></div>";
+      for (var i = 0; i < first; i++) cal.innerHTML += '<div></div>';
       for (var d = 1; d <= last; d++) {
+        var dow = new Date(y, m, d).getDay();
         var ds = y + "-" + String(m+1).padStart(2,"0") + "-" + String(d).padStart(2,"0");
-        var wd = new Date(y, m, d).getDay(), off = isOff(y, m, d, wd);
-        var dayPosts = posts.filter(function(p){ return p.date_str === ds; });
-        var dotsHtml = dayPosts.map(function(p) {
-          var checkedList = p.checked_by ? p.checked_by.split(",").filter(Boolean) : new Array();
-          var allDone = staffs.length > 0 && staffs.every(function(s){ return checkedList.indexOf(s.name) !== -1; });
-          return '<span class="dot' + (allDone ? ' done' : '') + '"></span>';
-        }).join("");
-        var subText = off ? '<div style="font-size:10px;margin-top:4px;">休診</div>' : '<div class="dots">' + dotsHtml + '</div>';
-        var clickAttr = off ? '' : ' onclick="openDay(\'' + ds + '\')"';
-        cal.innerHTML += '<div class="day' + (off ? ' off' : '') + '"' + clickAttr + '><div style="font-weight:bold;font-size:14px;">' + d + '</div>' + subText + '</div>';
+        var closed = isDayClosed(ds, dow);
+        var dayMemos = memos.filter(function(x){ return x.date === ds; });
+        var dots = dayMemos.map(function(x){ return '<span class="dot' + (hasUnread(x) ? ' unread' : '') + '"></span>'; }).join("");
+        if (closed) {
+          cal.innerHTML += '<div class="day closed" onclick="onDayClick(\'' + ds + '\', true)"><strong>' + d + '</strong><span style="font-size:10px;">休診</span></div>';
+        } else {
+          cal.innerHTML += '<div class="day" onclick="onDayClick(\'' + ds + '\', false)"><strong>' + d + '</strong><div class="dots">' + dots + '</div></div>';
+        }
       }
     }
-    function renderDayPosts() {
-      var listBox = document.getElementById("post-list");
-      var dayPosts = posts.filter(function(p){ return p.date_str === selectedStr; });
-      if (dayPosts.length === 0) { listBox.innerHTML = '<p style="text-align:center;font-size:13px;color:#7a8b9e;margin:8px 0;">この日の伝達事項はまだありません</p>'; return; }
-      listBox.innerHTML = dayPosts.map(function(p) {
-        var checkedList = p.checked_by ? p.checked_by.split(",").filter(Boolean) : new Array();
-        var chks = staffs.map(function(s) {
-          var isC = checkedList.indexOf(s.name) !== -1;
-          return '<label class="chk-label"><input type="checkbox" ' + (isC ? 'checked' : '') + ' onchange="toggleCheck(' + p.id + ',\'' + s.name + '\')">' + s.name + '</label>';
-        }).join("");
-        var fileHtml = "";
-        if (p.file_data) {
-          if (p.file_type && p.file_type.indexOf("pdf") !== -1) fileHtml = '<div style="margin-top:8px;"><a href="' + p.file_data + '" download="' + (p.file_name || 'file.pdf') + '" class="btn" style="display:inline-block;padding:6px 12px;font-size:12px;">📄 PDFを開く (' + (p.file_name || '添付') + ')</a></div>';
-          else fileHtml = '<img src="' + p.file_data + '" class="attach-img" onclick="window.open(this.src)">';
+    draw();
+    async function onDayClick(ds, currentlyClosed) {
+      if (isEditClosed) {
+        var nextState = !currentlyClosed;
+        var dayMemos = memos.filter(function(x){ return x.date === ds; });
+        if (nextState && dayMemos.length > 0) {
+          if (!confirm(ds + " を休診日に変更しますか？\n（※登録されている " + dayMemos.length + "件 の伝達事項はリセットされます）")) return;
+          await api("/memos?date=eq." + ds, { method: "DELETE" });
         }
-        return '<div class="post-card"><div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:13px;color:#4a90e2;">✍️ ' + p.author_name + '</strong><button type="button" class="btn btn-del" onclick="delPost(' + p.id + ')">削除</button></div>' +
-          '<div style="margin-top:6px;font-size:14px;white-space:pre-wrap;line-height:1.45;">' + p.content.replace(/</g,"&lt;") + '</div>' + fileHtml + '<div class="chk-row">' + chks + '</div></div>';
+        await api("/closed_days?on_conflict=date", { method: "POST", headers: { "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify({ date: ds, is_closed: nextState }) });
+        await loadAll();
+        return;
+      }
+      if (currentlyClosed) return;
+      selDate = ds;
+      renderDayModal();
+      document.getElementById("day-modal").style.display = "flex";
+    }
+
+    function renderDayModal() {
+      document.getElementById("d-title").innerText = selDate + " の伝達事項";
+      var dayMemos = memos.filter(function(x){ return x.date === selDate; });
+      var box = document.getElementById("memo-list");
+      if (dayMemos.length === 0) {
+        box.innerHTML = '<p style="text-align:center; font-size:13px; color:#718096; margin:8px 0;">まだ伝達事項はありません</p>';
+        return;
+      }
+      box.innerHTML = dayMemos.map(function(m) {
+        var readList = Array.isArray(m.read_by) ? m.read_by : [];
+        var fileHtml = "";
+        if (m.file_url) {
+          if (m.file_type && m.file_type.indexOf("image") === 0) {
+            fileHtml = '<a href="' + m.file_url + '" target="_blank"><img src="' + m.file_url + '" class="memo-img"></a>';
+          } else {
+            fileHtml = '<a href="' + m.file_url + '" target="_blank" class="pdf-link">📄 ' + (m.file_name || "PDFファイルを開く") + '</a>';
+          }
+        }
+        var checks = staffs.map(function(s) {
+          var isDone = readList.indexOf(s.name) !== -1;
+          return '<label class="read-chip ' + (isDone ? 'checked' : '') + '"><input type="checkbox" ' + (isDone ? 'checked' : '') + ' onchange="toggleRead(' + m.id + ',\'' + s.name + '\')">' + s.name + '</label>';
+        }).join("");
+        return '<div class="memo-card"><div class="memo-head"><span>✍️ ' + m.author + '</span><button type="button" class="btn btn-danger no-print" onclick="delMemo(' + m.id + ')">削除</button></div>' +
+          (m.body ? '<div class="memo-text">' + m.body.replace(/</g,"&lt;") + '</div>' : '') + fileHtml +
+          '<div class="read-area">' + checks + '</div></div>';
       }).join("");
     }
 
-        async function loadAll() {
+    async function toggleRead(memoId, staffName) {
+      var target = memos.find(function(x){ return x.id === memoId; });
+      if (!target) return;
+      var list = Array.isArray(target.read_by) ? target.read_by.slice() : [];
+      var idx = list.indexOf(staffName);
+      if (idx === -1) list.push(staffName); else list.splice(idx, 1);
+      await api("/memos?id=eq." + memoId, { method: "PATCH", body: JSON.stringify({ read_by: list }) });
+      await loadAll();
+    }
+    async function loadAll() {
       try {
-        var r1 = await api("/staff?select=*"); if (!r1.ok) throw new Error(await r1.text()); staffs = await r1.json();
-        var sel = document.getElementById("staff-sel"), old = sel.value;
-        sel.innerHTML = '<option value="">-- 発信者を選択 --</option>' + staffs.map(function(s){ return '<option value="' + s.name + '">' + s.name + '</option>'; }).join("");
+        var r1 = await api("/memos?select=*&order=id.asc"); if (!r1.ok) throw new Error(await r1.text()); memos = await r1.json();
+        var r2 = await api("/staff?select=*"); if (!r2.ok) throw new Error(await r2.text()); staffs = await r2.json();
+        var r3 = await api("/closed_days?select=*");
+        if (r3.ok) { var cd = await r3.json(); customClosed = {}; cd.forEach(function(item){ customClosed[item.date] = item.is_closed; }); }
+        draw();
+        if (document.getElementById("day-modal").style.display === "flex") renderDayModal();
+        var sel = document.getElementById("author"), old = sel.value;
+        sel.innerHTML = '<option value="">-- 投稿者を選択 --</option>' + staffs.map(function(s){ return '<option value="' + s.name + '">' + s.name + '</option>'; }).join("");
         if (staffs.some(function(s){ return s.name === old; })) sel.value = old;
         document.getElementById("del-box").innerHTML = staffs.length ? staffs.map(function(s){
-          return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin-bottom:6px;border-radius:12px;box-shadow:inset 2px 2px 5px #c1cbd6;"><span>' + s.name + '</span><button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="delS(\'' + s.name + '\')">削除</button></div>';
-        }).join("") : '<p style="font-size:13px;color:#7a8b9e;text-align:center;">登録されている職員はいません</p>';
-        var r2 = await api("/memos?select=*&order=id.asc"); if (!r2.ok) throw new Error(await r2.text()); posts = await r2.json();
-        var r3 = await api("/closed_dates?select=*");
-        if (r3.ok) {
-          var cd = await r3.json();
-          regDays = cd.filter(function(x){ return x.type === "weekday"; }).map(function(x){ return Number(x.val); });
-          spDates = cd.filter(function(x){ return x.type === "date"; }).map(function(x){ return { date_str: x.val, is_closed: x.is_closed !== false }; });
-        }
-        renderCal();
-        if (document.getElementById("day-modal").style.display === "flex") renderDayPosts();
+          return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin-bottom:6px;border-radius:12px;box-shadow:inset 2px 2px 5px #c1d5dc;"><span>' + s.name + '</span><button type="button" class="btn btn-danger" onclick="delS(\'' + s.name + '\')">削除</button></div>';
+        }).join("") : '<p style="font-size:13px; color:#718096; text-align:center;">登録されている職員はいません</p>';
         document.getElementById("status").innerText = "";
       } catch (e) { document.getElementById("status").innerText = "エラー: " + e.message; }
     }
-    loadAll(); setInterval(loadAll, 5000);
-    function openDay(ds) { selectedStr = ds; document.getElementById("modal-date").innerText = ds.replace(/-/g, "/") + " の伝達事項"; document.getElementById("msg-text").value = ""; document.getElementById("msg-file").value = ""; renderDayPosts(); document.getElementById("day-modal").style.display = "flex"; }
-    async function toggleCheck(id, sName) {
-      var p = posts.find(function(x){ return x.id === id; }); if (!p) return;
-      var arr = p.checked_by ? p.checked_by.split(",").filter(Boolean) : new Array();
-      var idx = arr.indexOf(sName); if (idx === -1) arr.push(sName); else arr.splice(idx, 1);
-      await api("/memos?id=eq." + id, { method: "PATCH", body: JSON.stringify({ checked_by: arr.join(",") }) }); await loadAll();
-    }
-    async function delPost(id) { if (confirm("この伝達事項を削除しますか？")) { await api("/memos?id=eq." + id, { method: "DELETE" }); await loadAll(); } }
-    document.getElementById("save-btn").onclick = async function() {
-      var author = document.getElementById("staff-sel").value, text = document.getElementById("msg-text").value.trim(), fileInp = document.getElementById("msg-file");
-      if (!author) return alert("発信者を選択してください"); if (!text && !fileInp.files.length) return alert("内容またはファイルを入力してください");
-      var fData = "", fName = "", fType = "";
-      if (fileInp.files.length) {
-        var f = fileInp.files.item(0); if (f.size > 2 * 1024 * 1024) return alert("ファイルサイズは2MB以下にしてください");
-        fName = f.name; fType = f.type;
-        fData = await new Promise(function(res){ var r = new FileReader(); r.onload = function(){ res(r.result); }; r.readAsDataURL(f); });
-      }
-      var res = await api("/memos", { method: "POST", body: JSON.stringify({ date_str: selectedStr, author_name: author, content: text, file_data: fData, file_name: fName, file_type: fType }) });
-      if (!res.ok) return alert("保存エラー: " + await res.text());
-      document.getElementById("msg-text").value = ""; fileInp.value = ""; await loadAll();
+    loadAll();
+    setInterval(loadAll, 5000);
+    document.addEventListener("visibilitychange", function() { if (!document.hidden) { draw(); loadAll(); } });
+    window.addEventListener("pageshow", function() { draw(); loadAll(); });
+
+    document.getElementById("save-memo").onclick = async function() {
+      var author = document.getElementById("author").value;
+      var body = document.getElementById("memo-input").value.trim();
+      var fileInput = document.getElementById("file-input");
+      if (!author) return alert("投稿者を選択してください");
+      if (!body && fileInput.files.length === 0) return alert("内容を入力するかファイルを選択してください");
+      var btn = this; btn.disabled = true; btn.innerText = "送信中...";
+      var fileUrl = "", fileName = "", fileType = "";
+      try {
+        if (fileInput.files.length > 0) {
+          var f = fileInput.files.item(0);
+          fileName = f.name; fileType = f.type;
+          var ext = f.name.split(".").pop();
+          var path = Date.now() + "_" + Math.random().toString(36).slice(2,7) + "." + ext;
+          var upRes = await fetch(BASE + "/storage/v1/object/attachments/" + path, {
+            method: "POST",
+            headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": f.type || "application/octet-stream" },
+            body: f
+          });
+          if (!upRes.ok) throw new Error("ファイル送信失敗: " + await upRes.text());
+          fileUrl = BASE + "/storage/v1/object/public/attachments/" + path;
+        }
+        var res = await api("/memos", { method: "POST", body: JSON.stringify({ date: selDate, author: author, body: body, file_url: fileUrl, file_name: fileName, file_type: fileType, read_by: [author] }) });
+        if (!res.ok) throw new Error(await res.text());
+        document.getElementById("memo-input").value = "";
+        fileInput.value = "";
+        document.getElementById("clear-file-btn").style.display = "none";
+
+        await loadAll();
+      } catch (e) { alert("エラー: " + e.message); }
+      btn.disabled = false; btn.innerText = "登録する";
     };
-    document.getElementById("prev-btn").onclick = function() { viewDate.setMonth(viewDate.getMonth() - 1); renderCal(); };
-    document.getElementById("next-btn").onclick = function() { viewDate.setMonth(viewDate.getMonth() + 1); renderCal(); };
-    document.getElementById("day-close").onclick = function() { document.getElementById("day-modal").style.display = "none"; };
-    document.getElementById("open-staff-btn").onclick = function() { document.getElementById("staff-modal").style.display = "flex"; };
+
+    async function delMemo(id) { if (confirm("この伝達事項を削除しますか？")) { await api("/memos?id=eq." + id, { method: "DELETE" }); await loadAll(); } }
+    async function delS(name) { if (confirm("「" + name + "」さんをリストから削除しますか？")) { await api("/staff?name=eq." + encodeURIComponent(name), { method: "DELETE" }); loadAll(); } }
+    document.getElementById("toggle-closed-btn").onclick = function() {
+      isEditClosed = !isEditClosed;
+      this.classList.toggle("btn-active-edit", isEditClosed);
+      this.innerText = isEditClosed ? "休診日の編集を終了" : "休診日の追加・削除";
+      document.getElementById("edit-banner").style.display = isEditClosed ? "block" : "none";
+      document.getElementById("app-box").classList.toggle("edit-mode", isEditClosed);
+    };
+    document.getElementById("manage-staff-btn").onclick = function() { document.getElementById("staff-modal").style.display = "flex"; };
     document.getElementById("staff-close").onclick = function() { document.getElementById("staff-modal").style.display = "none"; };
-    document.getElementById("add-staff-btn").onclick = async function() { var n = document.getElementById("new-name").value.trim(); if (!n) return; await api("/staff", { method: "POST", body: JSON.stringify({ name: n }) }); document.getElementById("new-name").value = ""; await loadAll(); };
-    async function delS(name) { if (confirm("削除しますか？")) { await api("/staff?name=eq." + encodeURIComponent(name), { method: "DELETE" }); await loadAll(); } }
-    document.getElementById("open-hol-btn").onclick = function() {
-      var box = document.getElementById("wd-box"); box.innerHTML = "";
-      new Array("日","月","火","水","木","金","土").forEach(function(w, i) {
-        var on = regDays.indexOf(i) !== -1;
-        box.innerHTML += '<button type="button" class="btn" style="flex:1;padding:8px 0;' + (on ? 'background:#4a90e2;color:#fff;' : '') + '" onclick="toggleWd(' + i + ')">' + w + '</button>';
-      });
-      document.getElementById("hol-modal").style.display = "flex";
+    document.getElementById("d-close").onclick = function() { document.getElementById("day-modal").style.display = "none"; };
+    document.getElementById("print-btn").onclick = function() { window.print(); };
+    document.getElementById("prev").onclick = function() { cur.setMonth(cur.getMonth() - 1); draw(); };
+    document.getElementById("next").onclick = function() { cur.setMonth(cur.getMonth() + 1); draw(); };
+    document.getElementById("today-btn").onclick = function() { cur = new Date(); draw(); };
+    document.getElementById("add-btn").onclick = async function() {
+      var n = document.getElementById("new-name").value.trim();
+      if (!n) return alert("名前を入力してください");
+      if (staffs.some(function(s){ return s.name === n; })) return alert("すでに登録されています");
+      var res = await api("/staff", { method: "POST", body: JSON.stringify({ name: n }) });
+      if (!res.ok) return alert("追加エラー: " + await res.text());
+      document.getElementById("new-name").value = "";
+      await loadAll();
     };
-    async function toggleWd(i) {
-      if (regDays.indexOf(i) !== -1) await api("/closed_dates?type=eq.weekday&val=eq." + i, { method: "DELETE" });
-      else await api("/closed_dates", { method: "POST", body: JSON.stringify({ type: "weekday", val: String(i) }) });
-      await loadAll(); document.getElementById("open-hol-btn").onclick();
-    }
-    document.getElementById("sp-toggle-btn").onclick = async function() {
-      var ds = document.getElementById("sp-date").value; if (!ds) return alert("日付を選んでください");
-      var d = new Date(ds), nextState = !isOff(d.getFullYear(), d.getMonth(), d.getDate(), d.getDay());
-      await api("/closed_dates?type=eq.date&val=eq." + ds, { method: "DELETE" });
-      await api("/closed_dates", { method: "POST", body: JSON.stringify({ type: "date", val: ds, is_closed: nextState }) });
-      await loadAll(); alert(ds + " を「" + (nextState ? "休診" : "診療") + "」に変更しました");
-    };
-    document.getElementById("hol-close").onclick = function() { document.getElementById("hol-modal").style.display = "none"; };
+    document.getElementById("file-input").onchange = function() { document.getElementById("clear-file-btn").style.display = this.files.length > 0 ? "inline-block" : "none"; };
+    document.getElementById("clear-file-btn").onclick = function() { document.getElementById("file-input").value = ""; this.style.display = "none"; };
+
+    
   </script>
 </body>
 </html>
