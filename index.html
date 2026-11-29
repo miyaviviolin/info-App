@@ -112,8 +112,9 @@
   <script>
     var SB_URL = "https://" + "krwddlhwqkgggyxdcncn" + ".supabase.co/rest/v1";
     var SB_KEY = "sb_publishable_nfJsyzjRbQ8jeIHgVHwoqg_-B1glb0G";
-    var viewDate = new Date(), selectedStr = "", staffs = [], posts = [], regDays =, spDates = [];
-    var fixedHols = ["01-01","01-02","01-03","02-11","02-23","04-29","05-03","05-04","05-05","08-11","11-03","11-23"];
+    var viewDate = new Date(), selectedStr = "";
+    var staffs = new Array(), posts = new Array(), regDays = new Array(), spDates = new Array();
+    var fixedHols = new Array("01-01","01-02","01-03","02-11","02-23","04-29","05-03","05-04","05-05","08-11","11-03","11-23");
     function api(path, opt) {
       opt = opt || {};
       var h = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" };
@@ -131,7 +132,7 @@
       var y = viewDate.getFullYear(), m = viewDate.getMonth();
       document.getElementById("month-label").innerText = y + "年 " + (m + 1) + "月";
       var cal = document.getElementById("cal"); cal.innerHTML = "";
-      ["日","月","火","水","木","金","土"].forEach(function(w, i) {
+      new Array("日","月","火","水","木","金","土").forEach(function(w, i) {
         var c = i === 0 ? "#e53e3e" : (i === 6 ? "#3182ce" : "#364556");
         cal.innerHTML += '<div style="text-align:center;font-size:12px;font-weight:bold;color:' + c + '">' + w + '</div>';
       });
@@ -142,7 +143,7 @@
         var wd = new Date(y, m, d).getDay(), off = isOff(y, m, d, wd);
         var dayPosts = posts.filter(function(p){ return p.date_str === ds; });
         var dotsHtml = dayPosts.map(function(p) {
-          var checkedList = p.checked_by ? p.checked_by.split(",").filter(Boolean) : [];
+          var checkedList = p.checked_by ? p.checked_by.split(",").filter(Boolean) : new Array();
           var allDone = staffs.length > 0 && staffs.every(function(s){ return checkedList.indexOf(s.name) !== -1; });
           return '<span class="dot' + (allDone ? ' done' : '') + '"></span>';
         }).join("");
@@ -156,7 +157,7 @@
       var dayPosts = posts.filter(function(p){ return p.date_str === selectedStr; });
       if (dayPosts.length === 0) { listBox.innerHTML = '<p style="text-align:center;font-size:13px;color:#7a8b9e;margin:8px 0;">この日の伝達事項はまだありません</p>'; return; }
       listBox.innerHTML = dayPosts.map(function(p) {
-        var checkedList = p.checked_by ? p.checked_by.split(",").filter(Boolean) : [];
+        var checkedList = p.checked_by ? p.checked_by.split(",").filter(Boolean) : new Array();
         var chks = staffs.map(function(s) {
           var isC = checkedList.indexOf(s.name) !== -1;
           return '<label class="chk-label"><input type="checkbox" ' + (isC ? 'checked' : '') + ' onchange="toggleCheck(' + p.id + ',\'' + s.name + '\')">' + s.name + '</label>';
@@ -191,7 +192,7 @@
     function openDay(ds) { selectedStr = ds; document.getElementById("modal-date").innerText = ds.replace(/-/g, "/") + " の伝達事項"; document.getElementById("msg-text").value = ""; document.getElementById("msg-file").value = ""; renderDayPosts(); document.getElementById("day-modal").style.display = "flex"; }
     async function toggleCheck(id, sName) {
       var p = posts.find(function(x){ return x.id === id; }); if (!p) return;
-      var arr = p.checked_by ? p.checked_by.split(",").filter(Boolean) : [];
+      var arr = p.checked_by ? p.checked_by.split(",").filter(Boolean) : new Array();
       var idx = arr.indexOf(sName); if (idx === -1) arr.push(sName); else arr.splice(idx, 1);
       await api("/announcements?id=eq." + id, { method: "PATCH", body: JSON.stringify({ checked_by: arr.join(",") }) }); await loadAll();
     }
@@ -201,7 +202,7 @@
       if (!author) return alert("発信者を選択してください"); if (!text && !fileInp.files.length) return alert("内容またはファイルを入力してください");
       var fData = "", fName = "", fType = "";
       if (fileInp.files.length) {
-        var f = fileInp.files[0]; if (f.size > 2 * 1024 * 1024) return alert("ファイルサイズは2MB以下にしてください");
+        var f = fileInp.files.item(0); if (f.size > 2 * 1024 * 1024) return alert("ファイルサイズは2MB以下にしてください");
         fName = f.name; fType = f.type;
         fData = await new Promise(function(res){ var r = new FileReader(); r.onload = function(){ res(r.result); }; r.readAsDataURL(f); });
       }
@@ -218,7 +219,7 @@
     async function delS(name) { if (confirm("削除しますか？")) { await api("/staff?name=eq." + encodeURIComponent(name), { method: "DELETE" }); await loadAll(); } }
     document.getElementById("open-hol-btn").onclick = function() {
       var box = document.getElementById("wd-box"); box.innerHTML = "";
-      ["日","月","火","水","木","金","土"].forEach(function(w, i) {
+      new Array("日","月","火","水","木","金","土").forEach(function(w, i) {
         var on = regDays.indexOf(i) !== -1;
         box.innerHTML += '<button type="button" class="btn" style="flex:1;padding:8px 0;' + (on ? 'background:#4a90e2;color:#fff;' : '') + '" onclick="toggleWd(' + i + ')">' + w + '</button>';
       });
