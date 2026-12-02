@@ -66,8 +66,8 @@
     .leave-theme .modal-body { background: #fae6e8; box-shadow: 8px 8px 16px #bfa0a4; }
     .modal-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding-right: 4px; min-height: 0; }
     .modal-footer { display: flex; gap: 10px; padding-top: 12px; margin-top: 8px; border-top: 1px solid rgba(0,0,0,0.1); flex-shrink: 0; }
-    select, input[type="text"], input[type="password"], input[type="date"], textarea { width: 100%; max-width: 100%; padding: 10px; border: none; border-radius: 12px; background: #e3f2f6; box-shadow: inset 3px 3px 6px #c1d5dc, inset -3px -3px 6px #ffffff; margin: 6px 0 12px; font-size: 15px; color: #3b4d59; }
-    .leave-theme select, .leave-theme input[type="text"], .leave-theme input[type="date"] { background: #fae6e8; box-shadow: inset 3px 3px 6px #dfc2c6, inset -3px -3px 6px #ffffff; color: #4a3b3e; }
+    select, input[type="text"], input[type="password"], textarea { width: 100%; max-width: 100%; padding: 10px; border: none; border-radius: 12px; background: #e3f2f6; box-shadow: inset 3px 3px 6px #c1d5dc, inset -3px -3px 6px #ffffff; margin: 6px 0 12px; font-size: 15px; color: #3b4d59; }
+    .leave-theme select, .leave-theme input[type="text"] { background: #fae6e8; box-shadow: inset 3px 3px 6px #dfc2c6, inset -3px -3px 6px #ffffff; color: #4a3b3e; }
     textarea { resize: none; }
     .types { display: flex; gap: 8px; margin-bottom: 16px; }
     .types label { flex: 1; text-align: center; padding: 10px; border-radius: 12px; box-shadow: 3px 3px 6px #dfc2c6, -3px -3px 6px #ffffff; cursor: pointer; font-size: 13px; font-weight: bold; }
@@ -129,7 +129,7 @@
       <button type="button" class="btn" id="toggle-closed-btn">休診日の追加・削除</button>
       <button type="button" class="btn" id="manage-staff-btn">職員の登録・削除</button>
     </div>
-    <div class="ver-foot">Ver.2.0.0　© 2026 Fukui Dental Clinic</div>
+    <div class="ver-foot">Ver.2.0.1　© 2026 Fukui Dental Clinic</div>
   </div>
   <div class="modal" id="day-modal">
     <div class="modal-body">
@@ -220,7 +220,7 @@
   <div class="modal" id="admin-modal">
     <div class="modal-body" style="max-width:440px; overflow-y:auto;">
       <h3 style="margin:0 0 10px; text-align:center;">🎂 職員 生年月日管理</h3>
-      <p style="font-size:11px; text-align:center; margin:0 0 12px; opacity:0.8;">※各職員の生年月日を入力して保存すると、誕生日当日にカレンダーの日付枠がお祝い表示になります</p>
+      <p style="font-size:11px; text-align:center; margin:0 0 12px; opacity:0.8;">※各職員の生年月日を選んで保存すると、誕生日当日にカレンダーの日付枠がお祝い表示になります</p>
       <div id="adm-staff-list" style="margin-bottom:14px;"></div>
       <button type="button" class="btn" id="admin-close" style="width:100%;">閉じる</button>
     </div>
@@ -387,10 +387,20 @@
         }).join("") : '<p style="font-size:13px; text-align:center;">登録されている職員はいません</p>';
         if (document.getElementById("admin-modal").style.display !== "flex") {
           document.getElementById("adm-staff-list").innerHTML = staffs.length ? staffs.map(function(s, i){
-            return '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;padding:8px 10px;border-radius:12px;box-shadow:inset 2px 2px 5px rgba(0,0,0,0.08);">' +
-              '<span style="flex:1;font-weight:bold;font-size:14px;">' + s.name + '</span>' +
-              '<input type="date" id="bd-' + i + '" value="' + (s.birthday || '') + '" style="width:155px;margin:0;padding:6px 8px;font-size:13px;">' +
-              '<button type="button" class="btn btn-primary" style="padding:6px 10px;font-size:12px;white-space:nowrap;" onclick="saveBday(' + i + ')">保存</button></div>';
+            var parts = (s.birthday || "").split("-");
+            var curY = parts.at(0) || "", curM = parts.at(1) || "", curD = parts.at(2) || "";
+            var yOpts = '<option value="">年</option>';
+            for (var yy = 2010; yy >= 1950; yy--) yOpts += '<option value="' + yy + '"' + (String(yy) === curY ? ' selected' : '') + '>' + yy + '年</option>';
+            var mOpts = '<option value="">月</option>';
+            for (var mm = 1; mm <= 12; mm++) { var ms = String(mm).padStart(2,"0"); mOpts += '<option value="' + ms + '"' + (ms === curM ? ' selected' : '') + '>' + mm + '月</option>'; }
+            var dOpts = '<option value="">日</option>';
+            for (var dd = 1; dd <= 31; dd++) { var ds = String(dd).padStart(2,"0"); dOpts += '<option value="' + ds + '"' + (ds === curD ? ' selected' : '') + '>' + dd + '日</option>'; }
+            return '<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:8px;padding:8px 10px;border-radius:12px;box-shadow:inset 2px 2px 5px rgba(0,0,0,0.08);">' +
+              '<span style="min-width:88px;font-weight:bold;font-size:14px;">' + s.name + '</span>' +
+              '<select id="bd-y-' + i + '" style="width:82px;margin:0;padding:6px 4px;font-size:13px;">' + yOpts + '</select>' +
+              '<select id="bd-m-' + i + '" style="width:62px;margin:0;padding:6px 4px;font-size:13px;">' + mOpts + '</select>' +
+              '<select id="bd-d-' + i + '" style="width:62px;margin:0;padding:6px 4px;font-size:13px;">' + dOpts + '</select>' +
+              '<button type="button" class="btn btn-primary" style="padding:6px 10px;font-size:12px;white-space:nowrap;margin-left:auto;" onclick="saveBday(' + i + ')">保存</button></div>';
           }).join("") : '<p style="font-size:13px; text-align:center;">職員が登録されていません</p>';
         }
         document.getElementById("status").innerText = "";
@@ -401,7 +411,11 @@
     window.addEventListener("pageshow", function() { draw(); loadAll(); });
     async function saveBday(idx) {
       var s = staffs.at(idx); if (!s) return;
-      var val = document.getElementById("bd-" + idx).value;
+      var y = document.getElementById("bd-y-" + idx).value;
+      var m = document.getElementById("bd-m-" + idx).value;
+      var d = document.getElementById("bd-d-" + idx).value;
+      if ((y || m || d) && !(y && m && d)) return alert("年・月・日をすべて選択してください");
+      var val = (y && m && d) ? (y + "-" + m + "-" + d) : "";
       var res = await api("/staff?name=eq." + encodeURIComponent(s.name), { method: "PATCH", body: JSON.stringify({ birthday: val }) });
       if (!res.ok) return alert("保存エラー: " + await res.text());
       alert(s.name + " さんの生年月日を保存しました！");
