@@ -309,29 +309,28 @@
       if (ds !== getTodayStr()) return false;
       return getTodayBdayStaffs().length > 0;
     }
-    function renderBdayBanner() {
+        function renderBdayBanner() {
       var bStaffs = getTodayBdayStaffs();
       var area = document.getElementById("bday-banner-area");
       if (!bStaffs.length) { area.innerHTML = ""; return; }
       var curYear = String(new Date().getFullYear());
       var names = bStaffs.map(function(s){ return s.name + "さん"; }).join("・");
       var btns = bStaffs.map(function(s){
-        var cnt = (s.bday_clap_year === curYear) ? Number(s.bday_claps || 0) : 0;
-        return '<button type="button" class="clap-btn" onclick="event.stopPropagation(); sendBdayClap(\'' + s.name + '\')">🎉 ' + s.name + 'さんへおめでとう！（' + cnt + '回）</button>';
+        return '<button type="button" class="clap-btn" onclick="event.stopPropagation(); sendBdayClap(\'' + s.name + '\')">🎉 ' + s.name + 'さんへおめでとう！</button>';
       }).join(" ");
       area.innerHTML = '<div class="bday-banner" onclick="openBdayCard()">' +
-        '<div class="bday-banner-title">🎂 Happy Birthday! ' + names + ' おめでとう！ ✨</div>' +
+        '<div class="bday-banner-title">🎂 Happy Birthday! ✨<br>' + names + ' おめでとう！</div>' +
         '<div style="display:flex; justify-content:center; gap:6px; flex-wrap:wrap;">' + btns + '</div></div>';
       if (!confettiPlayed) { confettiPlayed = true; launchConfetti(); }
     }
-    function openBdayCard() {
+    
+      function openBdayCard() {
       var bStaffs = getTodayBdayStaffs();
       if (!bStaffs.length) return;
       var curYear = String(new Date().getFullYear());
       document.getElementById("bc-title").innerText = "🎂 " + bStaffs.map(function(s){ return s.name + "さん"; }).join("・") + " 🎂";
       document.getElementById("bc-clap-area").innerHTML = bStaffs.map(function(s){
-        var cnt = (s.bday_clap_year === curYear) ? Number(s.bday_claps || 0) : 0;
-        return '<div style="margin:6px 0;"><button type="button" class="clap-btn" style="font-size:14px; padding:8px 18px;" onclick="sendBdayClap(\'' + s.name + '\')">🎉 おめでとうを送る（現在 ' + cnt + '回）</button></div>';
+        return '<div style="margin:6px 0;"><button type="button" class="clap-btn" style="font-size:14px; padding:8px 18px;" onclick="sendBdayClap(\'' + s.name + '\')">🎉 ' + s.name + 'さんへおめでとうを送る！</button></div>';
       }).join("");
       document.getElementById("bday-card-modal").style.display = "flex";
       launchConfetti();
