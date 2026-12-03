@@ -33,6 +33,12 @@
     .dot-sample { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
     #status { text-align: center; font-size: 12px; color: #e53e3e; margin-bottom: 6px; font-weight: bold; }
     #edit-banner { display: none; text-align: center; background: #fed7d7; color: #c53030; padding: 8px; border-radius: 12px; font-size: 13px; font-weight: bold; margin-bottom: 10px; }
+    .bday-banner { background: linear-gradient(135deg, #fff5f7 0%, #ffe3ec 50%, #fff3bf 100%); border: 2px solid #f687b3; border-radius: 16px; padding: 10px 14px; margin-bottom: 12px; text-align: center; box-shadow: 0 4px 12px rgba(237, 100, 166, 0.25); cursor: pointer; animation: bdayGlow 2.2s infinite; }
+    @keyframes bdayGlow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.015); } }
+    .bday-banner-title { font-size: 15px; font-weight: 900; color: #b83280; margin-bottom: 6px; }
+    .clap-btn { background: linear-gradient(180deg, #ff758c 0%, #e53e3e 100%); color: #fff; border: none; border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: bold; cursor: pointer; box-shadow: 0 3px 6px rgba(229,62,62,0.35); }
+    .clap-btn:active { transform: scale(0.95); }
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
     .nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .btn { background: #e3f2f6; border: none; border-radius: 14px; padding: 10px 14px; font-weight: bold; color: #3b4d59; cursor: pointer; box-shadow: 4px 4px 8px #c1d5dc, -4px -4px 8px #ffffff; font-size: 13px; }
     .btn:active { box-shadow: inset 3px 3px 6px #c1d5dc, inset -3px -3px 6px #ffffff; }
@@ -67,8 +73,7 @@
     .modal-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding-right: 4px; min-height: 0; }
     .modal-footer { display: flex; gap: 10px; padding-top: 12px; margin-top: 8px; border-top: 1px solid rgba(0,0,0,0.1); flex-shrink: 0; }
     select, input[type="text"], input[type="password"], textarea { width: 100%; max-width: 100%; padding: 10px; border: none; border-radius: 12px; background: #e3f2f6; box-shadow: inset 3px 3px 6px #c1d5dc, inset -3px -3px 6px #ffffff; margin: 6px 0 12px; font-size: 15px; color: #3b4d59; }
-      .leave-theme select, .leave-theme input[type="text"], .leave-theme input[type="password"] { background: #fae6e8; box-shadow: inset 3px 3px 6px #dfc2c6, inset -3px -3px 6px #ffffff; color: #4a3b3e; }
-
+    .leave-theme select, .leave-theme input[type="text"], .leave-theme input[type="password"] { background: #fae6e8; box-shadow: inset 3px 3px 6px #dfc2c6, inset -3px -3px 6px #ffffff; color: #4a3b3e; }
     textarea { resize: none; }
     .types { display: flex; gap: 8px; margin-bottom: 16px; }
     .types label { flex: 1; text-align: center; padding: 10px; border-radius: 12px; box-shadow: 3px 3px 6px #dfc2c6, -3px -3px 6px #ffffff; cursor: pointer; font-size: 13px; font-weight: bold; }
@@ -86,9 +91,11 @@
     .read-area { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #c9dce2; }
     .read-chip { display: flex; align-items: center; gap: 4px; font-size: 12px; padding: 4px 8px; border-radius: 8px; background: #d6e8ed; cursor: pointer; font-weight: bold; }
     .read-chip.checked { background: #b5ead7; color: #22543d; }
+    .read-chip.bday-chip { border: 2px solid #ecc94b; background: #fefcbf; color: #744210; }
+    .read-chip.bday-chip.checked { background: linear-gradient(135deg, #f6e05e 0%, #fbd38d 100%); color: #744210; box-shadow: 0 2px 6px rgba(236, 201, 75, 0.5); }
     @media print {
       body { background: #fff !important; padding: 0 !important; }
-      #app-box, #staff-modal, #admin-auth-modal, #admin-modal, .no-print { display: none !important; }
+      #app-box, #staff-modal, #admin-auth-modal, #admin-modal, #bday-card-modal, #confetti-canvas, .no-print { display: none !important; }
       #day-modal { position: static !important; background: #fff !important; display: block !important; padding: 0 !important; }
       #day-modal .modal-body { max-width: 100% !important; max-height: none !important; box-shadow: none !important; background: #fff !important; padding: 0 !important; overflow: visible !important; }
       .modal-scroll { overflow: visible !important; }
@@ -97,12 +104,14 @@
   </style>
 </head>
 <body>
+  <canvas id="confetti-canvas"></canvas>
   <div class="box" id="app-box">
     <div class="top-switch no-print">
       <button type="button" class="btn" id="switch-cal-btn" style="background:#fed7d7; color:#c53030;">📕 年次有給カレンダーへ ➡</button>
       <button type="button" class="btn" id="open-admin-auth-btn" style="font-size:12px; padding:8px 12px;">⚙️ 管理画面</button>
     </div>
     <h1 id="main-title">🦷 伝達事項 共有カレンダー</h1>
+    <div id="bday-banner-area" class="no-print"></div>
     <div class="legend" id="legend-memo">
       <span><i class="dot-sample" style="background:#ff4b2b;"></i>未読あり</span>
       <span><i class="dot-sample" style="background:#4facfe;"></i>全員既読</span>
@@ -130,7 +139,7 @@
       <button type="button" class="btn" id="toggle-closed-btn">休診日の追加・削除</button>
       <button type="button" class="btn" id="manage-staff-btn">職員の登録・削除</button>
     </div>
-    <div class="ver-foot">Ver.2.0.1　© 2026 Fukui Dental Clinic</div>
+    <div class="ver-foot">Ver.2.1.0　© 2026 Fukui Dental Clinic</div>
   </div>
   <div class="modal" id="day-modal">
     <div class="modal-body">
@@ -157,7 +166,6 @@
       </div>
     </div>
   </div>
-
   <div class="modal" id="leave-detail-modal">
     <div class="modal-body" style="max-width:360px;">
       <h3 id="ld-title" style="margin:0 0 14px; text-align:center;"></h3>
@@ -217,7 +225,6 @@
       </div>
     </div>
   </div>
-
   <div class="modal" id="admin-modal">
     <div class="modal-body" style="max-width:440px; overflow-y:auto;">
       <h3 style="margin:0 0 10px; text-align:center;">🎂 職員 生年月日管理</h3>
@@ -226,11 +233,23 @@
       <button type="button" class="btn" id="admin-close" style="width:100%;">閉じる</button>
     </div>
   </div>
+
+  <div class="modal" id="bday-card-modal">
+    <div class="modal-body" style="max-width:380px; text-align:center; background:linear-gradient(180deg, #fff5f7 0%, #ffe3ec 100%); border:3px solid #f687b3;">
+      <div style="font-size:42px; margin-bottom:6px;">🎂🎉💐</div>
+      <h3 id="bc-title" style="margin:0 0 10px; color:#b83280; font-size:19px;"></h3>
+      <p style="font-size:14px; line-height:1.6; color:#4a3b3e; font-weight:bold; margin:0 0 14px;">
+        お誕生日おめでとうございます！<br>いつもクリニックを支えてくださりありがとうございます。<br>素敵な一年になりますように✨
+      </p>
+      <div id="bc-clap-area" style="margin-bottom:14px;"></div>
+      <button type="button" class="btn btn-primary" style="width:100%; background:#d53f8c !important;" onclick="document.getElementById('bday-card-modal').style.display='none'">ありがとう！閉じる</button>
+    </div>
+  </div>
   <script>
     var BASE = "https://" + "krwddlhwqkgggyxdcncn" + ".supabase.co";
     var SB_URL = BASE + "/rest/v1";
     var SB_KEY = "sb_publishable_nfJsyzjRbQ8jeIHgVHwoqg_-B1glb0G";
-    var mode = "memo", cur = new Date(), selDate = "";
+    var mode = "memo", cur = new Date(), selDate = "", confettiPlayed = false;
     var memos = new Array(), leaves = new Array(), staffs = new Array(), holidays = {}, customClosed = {}, isEditClosed = false;
 
     fetch("https://" + "holidays-jp.github.io" + "/api/v1/date.json").then(function(r){ return r.json(); }).then(function(d){ holidays = d; draw(); }).catch(function(){});
@@ -243,6 +262,41 @@
       return fetch(SB_URL + path, opt);
     }
 
+    function launchConfetti() {
+      var canvas = document.getElementById("confetti-canvas");
+      if (!canvas) return;
+      var ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      var colors = ["#ff4b2b", "#ff758c", "#f6e05e", "#4facfe", "#48bb78", "#ed64a6"];
+      var pieces = [];
+      for (var i = 0; i < 90; i++) {
+        pieces.push({ x: Math.random() * canvas.width, y: Math.random() * -canvas.height, w: 7 + Math.random() * 6, h: 4 + Math.random() * 5, c: colors[i % colors.length], vy: 2.5 + Math.random() * 3.5, vx: (Math.random() - 0.5) * 2.5, r: Math.random() * 360 });
+      }
+      var frame = 0;
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(function(p) {
+          p.y += p.vy; p.x += p.vx; p.r += 4;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r * Math.PI / 180);
+          ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+        });
+        frame++;
+        if (frame < 160) requestAnimationFrame(step);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      step();
+    }
+    function getTodayStr() {
+      var now = new Date();
+      return now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0") + "-" + String(now.getDate()).padStart(2,"0");
+    }
+    function getTodayBdayStaffs() {
+      var md = getTodayStr().slice(5);
+      return staffs.filter(function(s){ return s.birthday && s.birthday.slice(5) === md; });
+    }
+    function isStaffBdayToday(staffName) {
+      return getTodayBdayStaffs().some(function(s){ return s.name === staffName; });
+    }
     function getLeaveColor(t) { return t === "全休" ? "#ffb7b2" : t === "午前休" ? "#a0d2eb" : "#b5ead7"; }
     function isDayClosed(ds, dow) { return customClosed[ds] !== undefined ? customClosed[ds] : (dow === 0 || dow === 3 || Boolean(holidays[ds])); }
     function hasUnread(m) {
@@ -251,11 +305,44 @@
       return staffs.some(function(s){ return readList.indexOf(s.name) === -1; });
     }
     function isBirthdayToday(ds) {
-      var now = new Date();
-      var todayStr = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0") + "-" + String(now.getDate()).padStart(2,"0");
-      if (ds !== todayStr) return false;
-      var md = ds.slice(5);
-      return staffs.some(function(s){ return s.birthday && s.birthday.slice(5) === md; });
+      if (ds !== getTodayStr()) return false;
+      return getTodayBdayStaffs().length > 0;
+    }
+    function renderBdayBanner() {
+      var bStaffs = getTodayBdayStaffs();
+      var area = document.getElementById("bday-banner-area");
+      if (!bStaffs.length) { area.innerHTML = ""; return; }
+      var curYear = String(new Date().getFullYear());
+      var names = bStaffs.map(function(s){ return s.name + "さん"; }).join("・");
+      var btns = bStaffs.map(function(s){
+        var cnt = (s.bday_clap_year === curYear) ? Number(s.bday_claps || 0) : 0;
+        return '<button type="button" class="clap-btn" onclick="event.stopPropagation(); sendBdayClap(\'' + s.name + '\')">🎉 ' + s.name + 'さんへおめでとう！（' + cnt + '回）</button>';
+      }).join(" ");
+      area.innerHTML = '<div class="bday-banner" onclick="openBdayCard()">' +
+        '<div class="bday-banner-title">🎂 Happy Birthday! ' + names + ' おめでとうございます！ ✨</div>' +
+        '<div style="display:flex; justify-content:center; gap:6px; flex-wrap:wrap;">' + btns + '</div></div>';
+      if (!confettiPlayed) { confettiPlayed = true; launchConfetti(); }
+    }
+    function openBdayCard() {
+      var bStaffs = getTodayBdayStaffs();
+      if (!bStaffs.length) return;
+      var curYear = String(new Date().getFullYear());
+      document.getElementById("bc-title").innerText = "🎂 " + bStaffs.map(function(s){ return s.name + "さん"; }).join("・") + " 🎂";
+      document.getElementById("bc-clap-area").innerHTML = bStaffs.map(function(s){
+        var cnt = (s.bday_clap_year === curYear) ? Number(s.bday_claps || 0) : 0;
+        return '<div style="margin:6px 0;"><button type="button" class="clap-btn" style="font-size:14px; padding:8px 18px;" onclick="sendBdayClap(\'' + s.name + '\')">🎉 おめでとうを送る（現在 ' + cnt + '回）</button></div>';
+      }).join("");
+      document.getElementById("bday-card-modal").style.display = "flex";
+      launchConfetti();
+    }
+    async function sendBdayClap(name) {
+      var target = staffs.find(function(s){ return s.name === name; });
+      if (!target) return;
+      var curYear = String(new Date().getFullYear());
+      var nextCnt = ((target.bday_clap_year === curYear) ? Number(target.bday_claps || 0) : 0) + 1;
+      launchConfetti();
+      var res = await api("/staff?name=eq." + encodeURIComponent(name), { method: "PATCH", body: JSON.stringify({ bday_claps: nextCnt, bday_clap_year: curYear }) });
+      if (res.ok) { await loadAll(); if (document.getElementById("bday-card-modal").style.display === "flex") openBdayCard(); }
     }
     function draw() {
       var y = cur.getFullYear(), m = cur.getMonth();
@@ -290,7 +377,6 @@
       }
     }
     draw();
-
     document.getElementById("switch-cal-btn").onclick = function() {
       mode = (mode === "memo") ? "leave" : "memo";
       document.body.classList.toggle("leave-theme", mode === "leave");
@@ -345,7 +431,10 @@
         }
         var checks = staffs.map(function(s) {
           var isDone = readList.indexOf(s.name) !== -1;
-          return '<label class="read-chip ' + (isDone ? 'checked' : '') + '"><input type="checkbox" ' + (isDone ? 'checked' : '') + ' onchange="toggleRead(' + m.id + ',\'' + s.name + '\')">' + s.name + '</label>';
+          var isBday = isStaffBdayToday(s.name);
+          var cls = "read-chip" + (isDone ? " checked" : "") + (isBday ? " bday-chip" : "");
+          var lbl = isBday ? ("👑🎂 " + s.name) : s.name;
+          return '<label class="' + cls + '"><input type="checkbox" ' + (isDone ? 'checked' : '') + ' onchange="toggleRead(' + m.id + ',\'' + s.name + '\')">' + lbl + '</label>';
         }).join("");
         return '<div class="memo-card"><div class="memo-head"><span>✍️ ' + m.author + '</span><button type="button" class="btn btn-danger no-print" onclick="delMemo(' + m.id + ')">削除</button></div>' +
           (m.body ? '<div class="memo-text">' + m.body.replace(/</g,"&lt;") + '</div>' : '') + fileHtml + '<div class="read-area">' + checks + '</div></div>';
@@ -367,7 +456,8 @@
     async function toggleRead(memoId, staffName) {
       var target = memos.find(function(x){ return x.id === memoId; }); if (!target) return;
       var list = Array.isArray(target.read_by) ? target.read_by.slice() : new Array(), idx = list.indexOf(staffName);
-      if (idx === -1) list.push(staffName); else list.splice(idx, 1);
+      if (idx === -1) { list.push(staffName); if (isStaffBdayToday(staffName)) launchConfetti(); }
+      else { list.splice(idx, 1); }
       await api("/memos?id=eq." + memoId, { method: "PATCH", body: JSON.stringify({ read_by: list }) }); await loadAll();
     }
     async function loadAll() {
@@ -377,7 +467,7 @@
         var r2 = await api("/staff?select=*"); if (!r2.ok) throw new Error(await r2.text()); staffs = await r2.json();
         var r3 = await api("/closed_days?select=*");
         if (r3.ok) { var cd = await r3.json(); customClosed = {}; cd.forEach(function(item){ customClosed[item.date] = item.is_closed; }); }
-        draw();
+        renderBdayBanner(); draw();
         if (document.getElementById("day-modal").style.display === "flex") renderDayModal();
         if (document.getElementById("leave-detail-modal").style.display === "flex") renderLeaveDetail();
         var sOpts = staffs.map(function(s){ return '<option value="' + s.name + '">' + s.name + '</option>'; }).join("");
@@ -412,9 +502,7 @@
     window.addEventListener("pageshow", function() { draw(); loadAll(); });
     async function saveBday(idx) {
       var s = staffs.at(idx); if (!s) return;
-      var y = document.getElementById("bd-y-" + idx).value;
-      var m = document.getElementById("bd-m-" + idx).value;
-      var d = document.getElementById("bd-d-" + idx).value;
+      var y = document.getElementById("bd-y-" + idx).value, m = document.getElementById("bd-m-" + idx).value, d = document.getElementById("bd-d-" + idx).value;
       if ((y || m || d) && !(y && m && d)) return alert("年・月・日をすべて選択してください");
       var val = (y && m && d) ? (y + "-" + m + "-" + d) : "";
       var res = await api("/staff?name=eq." + encodeURIComponent(s.name), { method: "PATCH", body: JSON.stringify({ birthday: val }) });
