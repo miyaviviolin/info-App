@@ -155,6 +155,7 @@
           <input type="text" id="new-staff" placeholder="職員名（例：山田 / 寺田）">
           <select id="new-staff-role">
             <option value="">職種を選択してください</option>
+            <option value="DIRECTOR">院長</option>
             <option value="DH">社員DH</option>
             <option value="DA_ASSIST">社員DA</option>
             <option value="PART_DH">パDH</option>
@@ -183,7 +184,8 @@
     }
     var curYear = new Date().getFullYear(), curMonth = new Date().getMonth() + 1;
     var staffs = [], leaves = [], memos = [], customClosed = {}, holidays = {}, selDate = getTodayStr();
-    var ROLE_LABELS = { DH: "社員DH", DA_ASSIST: "社員DA", PART_DH: "パDH", PART_DA: "パDA", DA_RECEPT: "受付DA" };
+    var ROLE_LABELS = { DIRECTOR: "院長", DH: "社員DH", DA_ASSIST: "社員DA", PART_DH: "パDH", PART_DA: "パDA", DA_RECEPT: "受付DA" };
+
     // ここから i-8
     fetch("https://" + "holidays-jp.github.io" + "/api/v1/date.json").then(function(r){ return r.json(); }).then(function(d){ holidays = d; renderCal(); }).catch(function(){});
 
@@ -245,7 +247,12 @@
       if (prev) uSel.value = prev;
       uSel.onchange = function() { localStorage.setItem("me", uSel.value); renderSelectedDayPanel(); };
 
-      document.getElementById("leave-staff").innerHTML = staffs.map(function(s){
+      var leaveCandidates = staffs.filter(function(s) {
+        if (s.role === "DIRECTOR") return false;
+        if (s.name === "ふくい" || s.name === "福井") return false;
+        return true;
+      });
+      document.getElementById("leave-staff").innerHTML = leaveCandidates.map(function(s){
         var rTxt = s.role && ROLE_LABELS[s.role] ? " [" + ROLE_LABELS[s.role] + "]" : "";
         return '<option value="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + rTxt + '</option>';
       }).join("");
@@ -257,6 +264,7 @@
           (s.birthday ? '<div style="font-size:11px; color:#718096;">🎂 ' + s.birthday + '</div>' : '') + '</div>' +
           '<select style="width:auto; margin:0; padding:5px 7px; font-size:12px;" onchange="updateStaffRole(' + s.id + ', this.value)">' +
             '<option value=""' + (r === "" ? " selected" : "") + '>未設定</option>' +
+            '<option value="DIRECTOR"' + (r === "DIRECTOR" ? " selected" : "") + '>院長</option>' +
             '<option value="DH"' + (r === "DH" ? " selected" : "") + '>社員DH</option>' +
             '<option value="DA_ASSIST"' + (r === "DA_ASSIST" ? " selected" : "") + '>社員DA</option>' +
             '<option value="PART_DH"' + (r === "PART_DH" ? " selected" : "") + '>パDH</option>' +
@@ -266,6 +274,7 @@
           '<button class="btn btn-danger" onclick="delStaff(' + s.id + ')">削除</button></div>';
       }).join("");
     }
+
     // ここから i-11
     function memoMatchesDate(m, ds) {
       if (m.date) return m.date === ds;
@@ -373,7 +382,7 @@
       document.getElementById("day-modal").style.display = "flex";
     }
     
-    // ここから i-14
+      // ここから i-14
     document.getElementById("prev-m").onclick = function() { curMonth--; if(curMonth<1){curMonth=12;curYear--;} renderCal(); };
     document.getElementById("next-m").onclick = function() { curMonth++; if(curMonth>12){curMonth=1;curYear++;} renderCal(); };
     document.getElementById("this-m").onclick = function() {
@@ -391,7 +400,8 @@
     document.getElementById("save-leave").onclick = async function() {
       var name = document.getElementById("leave-staff").value, type = document.getElementById("leave-type").value;
       if (!name) return alert("職員を先に登録してください");
-      await api("/leaves", { method: "POST", body: JSON.stringify({ date: selDate, name: name, type: type }) });
+      var res = await api("/leaves", { method: "POST", body: JSON.stringify({ date: selDate, name: name, type: type }) });
+      if (!res.ok) return alert("年休登録エラー: " + await res.text());
       await loadAll();
     };
     async function delLeave(id) { await api("/leaves?id=eq." + id, { method: "DELETE" }); await loadAll(); }
@@ -409,13 +419,24 @@
     async function delStaff(id) { if(confirm("削除しますか？")) { await api("/staff?id=eq." + id, { method: "DELETE" }); await loadAll(); } }
 
     document.getElementById("add-memo").onclick = async function() {
-      var content = document.getElementById("memo-text").value.trim(), author = document.getElementById("user-select").value || "スタッフ";
+      var content = document.getElementById("memo-text").value.trim();
+      var author = document.getElementById("user-select").value || "スタッフ";
       if (!content) return;
-      var res = await api("/memos", { method: "POST", body: JSON.stringify({ date: selDate, author: author, content: content, is_important: document.getElementById("memo-imp").checked, read_by: author }) });
+      var payload = {
+        date: selDate,
+        author: author,
+        content: content,
+        is_important: document.getElementById("memo-imp").checked,
+        read_by: author
+      };
+      var res = await api("/memos", { method: "POST", body: JSON.stringify(payload) });
       if (!res.ok) {
-        await api("/memos", { method: "POST", body: JSON.stringify({ author: author, content: "[" + selDate + "] " + content, is_important: document.getElementById("memo-imp").checked, read_by: author }) });
+        var errTxt = await res.text();
+        return alert("伝達登録エラー: " + errTxt + "\n※Supabaseで ALTER TABLE memos ADD COLUMN IF NOT EXISTS date text; を実行してください");
       }
-      document.getElementById("memo-text").value = ""; document.getElementById("memo-imp").checked = false; document.getElementById("add-memo").disabled = true;
+      document.getElementById("memo-text").value = "";
+      document.getElementById("memo-imp").checked = false;
+      document.getElementById("add-memo").disabled = true;
       await loadAll();
     };
     async function markRead(id) {
