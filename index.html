@@ -52,11 +52,23 @@
     .lv-full { background: #fed7d7; color: #742a2a; }
     .lv-am { background: #feebc8; color: #744210; }
     .lv-pm { background: #bee3f8; color: #1a365d; }
-    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 100; }
-    .modal-body { width: 100%; max-width: 500px; max-height: 90vh; display: flex; flex-direction: column; background: #e6f4f1; border-radius: 22px; padding: 16px; box-shadow: 8px 8px 16px #9fb8b3; }
+    .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.55); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100; }
+    .modal-body { width: 100%; max-width: 500px; max-height: 90vh; display: flex; flex-direction: column; background: #e6f4f1; border-radius: 22px; padding: 18px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
     .modal-scroll { flex: 1; overflow-y: auto; padding-right: 4px; min-height: 0; }
-    .modal-footer { display: flex; gap: 8px; padding-top: 10px; margin-top: 8px; border-top: 1px solid #cbd5e0; flex-shrink: 0; }
-    input[type="text"], input[type="date"], textarea, select { width: 100%; padding: 8px 10px; border: none; border-radius: 12px; background: #e6f4f1; box-shadow: inset 3px 3px 6px #c4dad5, inset -3px -3px 6px #ffffff; font-size: 14px; margin-bottom: 8px; color: #2d3748; font-family: inherit; }
+    .modal-footer { display: flex; gap: 8px; padding-top: 12px; margin-top: 10px; border-top: 1px solid #cbd5e0; flex-shrink: 0; }
+    input[type="text"], input[type="password"], input[type="date"], textarea, select { width: 100%; padding: 10px 12px; border: none; border-radius: 12px; background: #e6f4f1; box-shadow: inset 3px 3px 6px #c4dad5, inset -3px -3px 6px #ffffff; font-size: 14px; margin-bottom: 10px; color: #2d3748; font-family: inherit; }
+
+    /* 院長専用クールモード */
+    .owner-theme { background: linear-gradient(145deg, #0f172a, #1e293b) !important; color: #f1f5f9 !important; border: 1px solid #334155; }
+    .owner-theme .modal-footer { border-top-color: #334155; }
+    .owner-card { background: rgba(30, 41, 59, 0.85); border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .owner-input { width: 100% !important; padding: 11px 14px !important; border-radius: 10px !important; border: 1px solid #475569 !important; background: #0f172a !important; color: #f8fafc !important; box-shadow: none !important; font-size: 15px !important; margin-bottom: 12px !important; letter-spacing: 0.5px; }
+    .owner-input:focus { outline: none; border-color: #38bdf8 !important; box-shadow: 0 0 0 2px rgba(56,189,248,0.25) !important; }
+    .owner-select, .owner-date { width: auto !important; padding: 6px 10px !important; border-radius: 8px !important; border: 1px solid #475569 !important; background: #0f172a !important; color: #f8fafc !important; box-shadow: none !important; font-size: 12px !important; margin: 0 !important; }
+    .btn-owner-auth { width: 100%; padding: 11px; border: none; border-radius: 10px; background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; font-weight: bold; font-size: 14px; cursor: pointer; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(2,132,199,0.35); }
+    .btn-owner-auth:active { transform: scale(0.98); }
+    .btn-owner-close { width: 100%; padding: 10px; border: 1px solid #475569; border-radius: 10px; background: #1e293b; color: #cbd5e1; font-weight: bold; font-size: 13px; cursor: pointer; }
+
     .bday-banner { background: linear-gradient(135deg, #fff5f7, #fed7e2); border: 2px solid #f687b3; color: #97266d; padding: 10px 12px; border-radius: 14px; text-align: center; font-weight: bold; margin-bottom: 10px; font-size: 13px; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
     .btn-celebrate { background: linear-gradient(135deg, #ed64a6, #d53f8c) !important; color: #fff !important; padding: 5px 12px; border-radius: 10px; font-size: 12px; border: none; cursor: pointer; font-weight: bold; box-shadow: 0 2px 6px rgba(213,63,140,0.35); }
     .btn-celebrate:active { transform: scale(0.95); }
@@ -71,6 +83,7 @@
     .ver-foot { text-align: center; font-size: 11px; color: #6b8782; font-weight: bold; margin-top: 8px; }
   </style>
 </head>
+
 
 <!-- ここから i-5 -->
 <body>
@@ -186,25 +199,29 @@
   </div>
 
   <div class="modal" id="owner-modal">
-    <div class="modal-body" style="max-width:540px;">
-      <h3 style="margin:0 0 10px; text-align:center; color:#1a365d;">🔐 院長専用 管理画面</h3>
+    <div class="modal-body owner-theme" style="max-width:520px;">
+      <div style="text-align:center; margin-bottom:14px;">
+        <div style="font-size:10px; letter-spacing:2px; color:#38bdf8; font-weight:bold;">FUKUI DENTAL CLINIC</div>
+        <h3 style="margin:2px 0 0; font-size:18px; color:#f8fafc;">ADMINISTRATOR CONSOLE</h3>
+      </div>
       <div class="modal-scroll">
-        <div id="owner-login-box" class="card">
-          <div style="font-size:13px; font-weight:bold; margin-bottom:8px; text-align:center;">管理者IDとPINを入力してください</div>
-          <input type="text" id="owner-id" placeholder="管理者ID" autocapitalize="off">
-          <input type="password" id="owner-pin" inputmode="numeric" maxlength="8" placeholder="PINコード" onkeydown="if(event.key==='Enter')loginOwner()">
-          <button type="button" class="btn btn-primary" style="width:100%;" onclick="loginOwner()">認証して管理画面を開く</button>
+        <div id="owner-login-box" class="owner-card" style="padding:18px;">
+          <label style="display:block; font-size:11px; color:#94a3b8; margin-bottom:5px; font-weight:bold;">ADMIN ID</label>
+          <input type="text" id="owner-id" class="owner-input" placeholder="IDを入力" autocapitalize="off">
+          <label style="display:block; font-size:11px; color:#94a3b8; margin-bottom:5px; font-weight:bold;">SECURITY PIN</label>
+          <input type="password" id="owner-pin" class="owner-input" inputmode="numeric" maxlength="8" placeholder="PINを入力" onkeydown="if(event.key==='Enter')loginOwner()">
+          <button type="button" class="btn-owner-auth" style="margin-top:4px;" onclick="loginOwner()">AUTHENTICATE</button>
         </div>
 
         <div id="owner-panel-box" style="display:none;">
-          <p style="font-size:11px; color:#4a5568; margin:0 0 8px; text-align:center;">
-            ※職種・誕生日・パート勤務時間を変更すると即座に保存され、予約表とも連動します
-          </p>
+          <div style="font-size:11px; color:#94a3b8; margin:0 0 10px; text-align:center;">
+            職員の区分・誕生日・パート勤務時間の管理（変更は即時保存）
+          </div>
           <div id="owner-staff-list"></div>
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn" style="width:100%;" onclick="document.getElementById('owner-modal').style.display='none'">閉じる</button>
+        <button type="button" class="btn-owner-close" onclick="document.getElementById('owner-modal').style.display='none'">CLOSE</button>
       </div>
     </div>
   </div>
@@ -273,7 +290,7 @@
     }
     loadAll(); setInterval(loadAll, 8000);
 
-        // ここから i-10
+    // ここから i-10
     var autoConfettiDone = false;
     function launchConfetti() {
       var colors = ["#f56565", "#ed8936", "#ecc94b", "#48bb78", "#38b2ac", "#4299e1", "#ed64a6", "#9f7aea"];
@@ -316,7 +333,7 @@
       for (var m = 8 * 60 + 30; m <= 19 * 60; m += 15) {
         times.push(String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0"));
       }
-      return '<select style="width:auto; margin:0; padding:4px 6px; font-size:12px;" onchange="' + onchangeStr + '">' +
+      return '<select class="owner-select" onchange="' + onchangeStr + '">' +
         times.map(function(t){ return '<option value="' + t + '"' + (val === t ? " selected" : "") + '>' + (t || "--:--") + '</option>'; }).join("") +
       '</select>';
     }
@@ -346,19 +363,19 @@
         var r = s.role || "";
         var isPart = (r === "PART_DH" || r === "PART_DA");
         var shiftHtml = isPart
-          ? '<div style="display:flex; align-items:center; gap:4px; margin-top:5px; font-size:11px; color:#2b6cb0; font-weight:bold;">' +
-              '<span>🕒 勤務時間:</span>' +
+          ? '<div style="display:flex; align-items:center; gap:6px; margin-top:8px; font-size:11px; color:#38bdf8; font-weight:bold;">' +
+              '<span>SHIFT:</span>' +
               buildShiftTimeSelect(s.id, s.work_start || "", "updateStaffField(" + s.id + ",'work_start',this.value)") +
               '<span>〜</span>' +
               buildShiftTimeSelect(s.id, s.work_end || "", "updateStaffField(" + s.id + ",'work_end',this.value)") +
             '</div>'
           : '';
-        return '<div class="card" style="padding:9px 10px; margin-bottom:8px;">' +
+        return '<div class="owner-card" style="padding:11px 13px; margin-bottom:8px;">' +
           '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">' +
-            '<strong style="font-size:14px; color:#1a365d;">' + escapeHtml(s.name) + '</strong>' +
-            '<div style="display:flex; align-items:center; gap:5px;">' +
-              '<select style="width:auto; margin:0; padding:5px 7px; font-size:12px;" onchange="updateStaffField(' + s.id + ',\'role\',this.value)">' +
-                '<option value=""' + (r === "" ? " selected" : "") + '>職種未設定</option>' +
+            '<strong style="font-size:15px; color:#f8fafc;">' + escapeHtml(s.name) + '</strong>' +
+            '<div style="display:flex; align-items:center; gap:6px;">' +
+              '<select class="owner-select" onchange="updateStaffField(' + s.id + ',\'role\',this.value)">' +
+                '<option value=""' + (r === "" ? " selected" : "") + '>未設定</option>' +
                 '<option value="DIRECTOR"' + (r === "DIRECTOR" ? " selected" : "") + '>院長</option>' +
                 '<option value="DH"' + (r === "DH" ? " selected" : "") + '>社員DH</option>' +
                 '<option value="DA_ASSIST"' + (r === "DA_ASSIST" ? " selected" : "") + '>社員DA</option>' +
@@ -366,18 +383,17 @@
                 '<option value="PART_DA"' + (r === "PART_DA" ? " selected" : "") + '>パDA</option>' +
                 '<option value="DA_RECEPT"' + (r === "DA_RECEPT" ? " selected" : "") + '>受付DA</option>' +
               '</select>' +
-              '<button class="btn btn-danger" onclick="delStaff(' + s.id + ')">削除</button>' +
+              '<button type="button" style="background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid #ef4444; border-radius:7px; padding:5px 8px; font-size:11px; font-weight:bold; cursor:pointer;" onclick="delStaff(' + s.id + ')">削除</button>' +
             '</div>' +
           '</div>' +
-          '<div style="display:flex; align-items:center; gap:6px; margin-top:6px; font-size:11px; color:#4a5568; font-weight:bold;">' +
-            '<span>🎂 誕生日:</span>' +
-            '<input type="date" value="' + (s.birthday || "") + '" style="width:auto; margin:0; padding:4px 8px; font-size:12px;" onchange="updateStaffField(' + s.id + ',\'birthday\',this.value || null)">' +
+          '<div style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:11px; color:#94a3b8; font-weight:bold;">' +
+            '<span>BIRTHDAY:</span>' +
+            '<input type="date" class="owner-date" value="' + (s.birthday || "") + '" onchange="updateStaffField(' + s.id + ',\'birthday\',this.value || null)">' +
           '</div>' +
           shiftHtml +
         '</div>';
       }).join("");
     }
-
 
 
     // ここから i-11
