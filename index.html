@@ -80,7 +80,8 @@
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
         <span style="font-size:12px; font-weight:bold;">表示者:</span>
         <select id="user-select" style="width:auto; margin:0; padding:6px 10px;"></select>
-        <button class="btn" id="open-admin">⚙️ 設定</button>
+        <button class="btn" id="open-admin">⚙️ 職員登録</button>
+        <button class="btn" id="open-owner" style="background:#edf2f7; border:1px solid #cbd5e0;">🔐 管理画面</button>
       </div>
     </div>
 
@@ -112,7 +113,7 @@
         <span class="memo-cnt" style="padding:2px 6px;">💬伝達件数</span>
       </div>
     </div>
-    <div class="ver-foot">Ver.2.2.2　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+    <div class="ver-foot">Ver.2.3.0　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
   </div>
 
 
@@ -166,29 +167,44 @@
 
 <!-- ここから i-7 -->
   <div class="modal" id="admin-modal">
-    <div class="modal-body">
-      <h3 style="margin:0 0 10px; text-align:center; color:#285e61;">⚙️ 職員の登録・職種設定</h3>
+    <div class="modal-body" style="max-width:400px;">
+      <h3 style="margin:0 0 10px; text-align:center; color:#285e61;">⚙️ 職員の名前登録</h3>
       <div class="modal-scroll">
         <div class="card">
-          <div style="font-size:13px; font-weight:bold; margin-bottom:6px;">新規スタッフ追加（氏名・職種・誕生日）</div>
-          <input type="text" id="new-staff" placeholder="職員名（例：山田 / 寺田）">
-          <select id="new-staff-role">
-            <option value="">職種を選択してください</option>
-            <option value="DIRECTOR">院長</option>
-            <option value="DH">社員DH</option>
-            <option value="DA_ASSIST">社員DA</option>
-            <option value="PART_DH">パDH</option>
-            <option value="PART_DA">パDA</option>
-            <option value="DA_RECEPT">受付DA</option>
-          </select>
-          <input type="date" id="new-bday">
+          <div style="font-size:13px; font-weight:bold; margin-bottom:6px;">ご自身の氏名を入力して登録してください</div>
+          <input type="text" id="new-staff" placeholder="氏名（例：山田 / 寺田）">
           <button class="btn btn-primary" id="add-staff" disabled style="width:100%;">職員を追加する</button>
         </div>
-        <div style="font-size:12px; font-weight:bold; color:#4a5568; margin:6px 0;">登録済みスタッフ一覧（職種の変更も可）</div>
-        <div id="staff-list"></div>
+        <div style="font-size:11px; color:#718096; text-align:center;">
+          ※職種・誕生日・パート勤務時間の登録や変更は右上の「🔐 管理画面」から行えます
+        </div>
       </div>
       <div class="modal-footer">
         <button class="btn" id="close-admin" style="width:100%;">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="owner-modal">
+    <div class="modal-body" style="max-width:540px;">
+      <h3 style="margin:0 0 10px; text-align:center; color:#1a365d;">🔐 院長専用 管理画面</h3>
+      <div class="modal-scroll">
+        <div id="owner-login-box" class="card">
+          <div style="font-size:13px; font-weight:bold; margin-bottom:8px; text-align:center;">管理者IDとPINを入力してください</div>
+          <input type="text" id="owner-id" placeholder="管理者ID（例：fukui）" autocapitalize="off">
+          <input type="password" id="owner-pin" inputmode="numeric" maxlength="8" placeholder="PINコード（例：0291）" onkeydown="if(event.key==='Enter')loginOwner()">
+          <button type="button" class="btn btn-primary" style="width:100%;" onclick="loginOwner()">認証して管理画面を開く</button>
+        </div>
+
+        <div id="owner-panel-box" style="display:none;">
+          <p style="font-size:11px; color:#4a5568; margin:0 0 8px; text-align:center;">
+            ※職種・誕生日・パート勤務時間を変更すると即座に保存され、予約表とも連動します
+          </p>
+          <div id="owner-staff-list"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" style="width:100%;" onclick="document.getElementById('owner-modal').style.display='none'">閉じる</button>
       </div>
     </div>
   </div>
@@ -197,6 +213,9 @@
     // ここから i-7 (JS開始)
     var SB_URL = "https://" + "krwddlhwqkgggyxdcncn" + ".supabase.co/rest/v1";
     var SB_KEY = "sb_publishable_nfJsyzjRbQ8jeIHgVHwoqg_-B1glb0G";
+    var ADMIN_ID = "fukui";
+    var ADMIN_PIN = "0291";
+    var ownerUnlocked = false;
     function getTodayStr() {
       var d = new Date();
       return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
@@ -204,6 +223,7 @@
     var curYear = new Date().getFullYear(), curMonth = new Date().getMonth() + 1;
     var staffs = [], leaves = [], memos = [], customClosed = {}, holidays = {}, selDate = getTodayStr();
     var ROLE_LABELS = { DIRECTOR: "院長", DH: "社員DH", DA_ASSIST: "社員DA", PART_DH: "パDH", PART_DA: "パDA", DA_RECEPT: "受付DA" };
+
 
     // ここから i-8
     fetch("https://" + "holidays-jp.github.io" + "/api/v1/date.json").then(function(r){ return r.json(); }).then(function(d){ holidays = d; renderCal(); }).catch(function(){});
@@ -252,7 +272,8 @@
       }
     }
     loadAll(); setInterval(loadAll, 8000);
-    // ここから i-10
+
+        // ここから i-10
     var autoConfettiDone = false;
     function launchConfetti() {
       var colors = ["#f56565", "#ed8936", "#ecc94b", "#48bb78", "#38b2ac", "#4299e1", "#ed64a6", "#9f7aea"];
@@ -290,6 +311,16 @@
       }
     }
 
+    function buildShiftTimeSelect(id, val, onchangeStr) {
+      var times = [""];
+      for (var m = 8 * 60 + 30; m <= 19 * 60; m += 15) {
+        times.push(String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0"));
+      }
+      return '<select style="width:auto; margin:0; padding:4px 6px; font-size:12px;" onchange="' + onchangeStr + '">' +
+        times.map(function(t){ return '<option value="' + t + '"' + (val === t ? " selected" : "") + '>' + (t || "--:--") + '</option>'; }).join("") +
+      '</select>';
+    }
+
     function renderStaff() {
       var uSel = document.getElementById("user-select"), prev = uSel.value || localStorage.getItem("me") || "";
       uSel.innerHTML = staffs.map(function(s){ return '<option value="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + '</option>'; }).join("");
@@ -311,23 +342,42 @@
         return '<option value="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + rTxt + '</option>';
       }).join("");
 
-      document.getElementById("staff-list").innerHTML = staffs.map(function(s){
+      document.getElementById("owner-staff-list").innerHTML = staffs.map(function(s){
         var r = s.role || "";
-        return '<div class="item-row">' +
-          '<div style="flex:1;"><strong>' + escapeHtml(s.name) + '</strong>' +
-          (s.birthday ? '<div style="font-size:11px; color:#718096;">🎂 ' + s.birthday + '</div>' : '') + '</div>' +
-          '<select style="width:auto; margin:0; padding:5px 7px; font-size:12px;" onchange="updateStaffRole(' + s.id + ', this.value)">' +
-            '<option value=""' + (r === "" ? " selected" : "") + '>未設定</option>' +
-            '<option value="DIRECTOR"' + (r === "DIRECTOR" ? " selected" : "") + '>院長</option>' +
-            '<option value="DH"' + (r === "DH" ? " selected" : "") + '>社員DH</option>' +
-            '<option value="DA_ASSIST"' + (r === "DA_ASSIST" ? " selected" : "") + '>社員DA</option>' +
-            '<option value="PART_DH"' + (r === "PART_DH" ? " selected" : "") + '>パDH</option>' +
-            '<option value="PART_DA"' + (r === "PART_DA" ? " selected" : "") + '>パDA</option>' +
-            '<option value="DA_RECEPT"' + (r === "DA_RECEPT" ? " selected" : "") + '>受付DA</option>' +
-          '</select>' +
-          '<button class="btn btn-danger" onclick="delStaff(' + s.id + ')">削除</button></div>';
+        var isPart = (r === "PART_DH" || r === "PART_DA");
+        var shiftHtml = isPart
+          ? '<div style="display:flex; align-items:center; gap:4px; margin-top:5px; font-size:11px; color:#2b6cb0; font-weight:bold;">' +
+              '<span>🕒 勤務時間:</span>' +
+              buildShiftTimeSelect(s.id, s.work_start || "", "updateStaffField(" + s.id + ",'work_start',this.value)") +
+              '<span>〜</span>' +
+              buildShiftTimeSelect(s.id, s.work_end || "", "updateStaffField(" + s.id + ",'work_end',this.value)") +
+            '</div>'
+          : '';
+        return '<div class="card" style="padding:9px 10px; margin-bottom:8px;">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">' +
+            '<strong style="font-size:14px; color:#1a365d;">' + escapeHtml(s.name) + '</strong>' +
+            '<div style="display:flex; align-items:center; gap:5px;">' +
+              '<select style="width:auto; margin:0; padding:5px 7px; font-size:12px;" onchange="updateStaffField(' + s.id + ',\'role\',this.value)">' +
+                '<option value=""' + (r === "" ? " selected" : "") + '>職種未設定</option>' +
+                '<option value="DIRECTOR"' + (r === "DIRECTOR" ? " selected" : "") + '>院長</option>' +
+                '<option value="DH"' + (r === "DH" ? " selected" : "") + '>社員DH</option>' +
+                '<option value="DA_ASSIST"' + (r === "DA_ASSIST" ? " selected" : "") + '>社員DA</option>' +
+                '<option value="PART_DH"' + (r === "PART_DH" ? " selected" : "") + '>パDH</option>' +
+                '<option value="PART_DA"' + (r === "PART_DA" ? " selected" : "") + '>パDA</option>' +
+                '<option value="DA_RECEPT"' + (r === "DA_RECEPT" ? " selected" : "") + '>受付DA</option>' +
+              '</select>' +
+              '<button class="btn btn-danger" onclick="delStaff(' + s.id + ')">削除</button>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex; align-items:center; gap:6px; margin-top:6px; font-size:11px; color:#4a5568; font-weight:bold;">' +
+            '<span>🎂 誕生日:</span>' +
+            '<input type="date" value="' + (s.birthday || "") + '" style="width:auto; margin:0; padding:4px 8px; font-size:12px;" onchange="updateStaffField(' + s.id + ',\'birthday\',this.value || null)">' +
+          '</div>' +
+          shiftHtml +
+        '</div>';
       }).join("");
     }
+
 
 
     // ここから i-11
@@ -477,7 +527,7 @@
       document.getElementById("day-modal").style.display = "flex";
     }
     
-     // ここから i-14
+      // ここから i-14
     var pendingFileData = "", pendingFileName = "";
     function updateMemoSubmitState() {
       var hasTxt = Boolean(document.getElementById("memo-text").value.trim());
@@ -529,6 +579,19 @@
       reader.readAsDataURL(f);
     }
 
+    function loginOwner() {
+      var idVal = document.getElementById("owner-id").value.trim();
+      var pinVal = document.getElementById("owner-pin").value.trim();
+      if (idVal === ADMIN_ID && pinVal === ADMIN_PIN) {
+        ownerUnlocked = true;
+        document.getElementById("owner-login-box").style.display = "none";
+        document.getElementById("owner-panel-box").style.display = "block";
+        renderStaff();
+      } else {
+        alert("IDまたはPINが正しくありません");
+      }
+    }
+
     document.getElementById("prev-m").onclick = function() { curMonth--; if(curMonth<1){curMonth=12;curYear--;} renderCal(); };
     document.getElementById("next-m").onclick = function() { curMonth++; if(curMonth>12){curMonth=1;curYear++;} renderCal(); };
     document.getElementById("this-m").onclick = function() {
@@ -542,6 +605,20 @@
     document.getElementById("close-day").onclick = function() { document.getElementById("day-modal").style.display="none"; };
     document.getElementById("open-admin").onclick = function() { document.getElementById("admin-modal").style.display="flex"; };
     document.getElementById("close-admin").onclick = function() { document.getElementById("admin-modal").style.display="none"; };
+    document.getElementById("open-owner").onclick = function() {
+      document.getElementById("owner-modal").style.display = "flex";
+      if (ownerUnlocked) {
+        document.getElementById("owner-login-box").style.display = "none";
+        document.getElementById("owner-panel-box").style.display = "block";
+        renderStaff();
+      } else {
+        document.getElementById("owner-id").value = "";
+        document.getElementById("owner-pin").value = "";
+        document.getElementById("owner-login-box").style.display = "block";
+        document.getElementById("owner-panel-box").style.display = "none";
+        setTimeout(function(){ document.getElementById("owner-id").focus(); }, 50);
+      }
+    };
 
     document.getElementById("save-leave").onclick = async function() {
       var name = document.getElementById("leave-staff").value, type = document.getElementById("leave-type").value;
@@ -553,16 +630,22 @@
     async function delLeave(id) { await api("/leaves?id=eq." + id, { method: "DELETE" }); await loadAll(); }
 
     document.getElementById("add-staff").onclick = async function() {
-      var name = document.getElementById("new-staff").value.trim(), bday = document.getElementById("new-bday").value || null;
-      var role = document.getElementById("new-staff-role").value || "";
+      var name = document.getElementById("new-staff").value.trim();
       if (!name) return;
-      var res = await api("/staff", { method: "POST", body: JSON.stringify({ name: name, birthday: bday, role: role }) });
+      var res = await api("/staff", { method: "POST", body: JSON.stringify({ name: name }) });
       if (!res.ok) return alert("登録エラー: " + await res.text());
-      document.getElementById("new-staff").value = ""; document.getElementById("new-bday").value = ""; document.getElementById("new-staff-role").value = "";
-      document.getElementById("add-staff").disabled = true; await loadAll();
+      document.getElementById("new-staff").value = "";
+      document.getElementById("add-staff").disabled = true;
+      await loadAll();
+      alert(name + " さんを登録しました！");
     };
-    async function updateStaffRole(id, roleVal) { await api("/staff?id=eq." + id, { method: "PATCH", body: JSON.stringify({ role: roleVal }) }); await loadAll(); }
-    async function delStaff(id) { if(confirm("削除しますか？")) { await api("/staff?id=eq." + id, { method: "DELETE" }); await loadAll(); } }
+    async function updateStaffField(id, field, val) {
+      var bodyObj = {}; bodyObj[field] = val;
+      var res = await api("/staff?id=eq." + id, { method: "PATCH", body: JSON.stringify(bodyObj) });
+      if (!res.ok) return alert("更新エラー: " + await res.text());
+      await loadAll();
+    }
+    async function delStaff(id) { if(confirm("この職員を削除しますか？")) { await api("/staff?id=eq." + id, { method: "DELETE" }); await loadAll(); } }
 
     document.getElementById("add-memo").onclick = async function() {
       var content = document.getElementById("memo-text").value.trim();
@@ -604,4 +687,3 @@
   </script>
 </body>
 </html>
-
