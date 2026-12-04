@@ -276,6 +276,12 @@
     }
 
     // ここから i-11
+    function getReadersList(m) {
+      if (!m || !m.read_by) return [];
+      if (Array.isArray(m.read_by)) return m.read_by.filter(Boolean);
+      return String(m.read_by).split(",").filter(Boolean);
+    }
+
     function memoMatchesDate(m, ds) {
       if (m.date) return m.date === ds;
       return ds === getTodayStr();
@@ -283,12 +289,14 @@
 
     function renderMemoCardHtml(m) {
       var me = document.getElementById("user-select").value;
-      var readers = m.read_by ? m.read_by.split(",").filter(Boolean) : [];
+      var readers = getReadersList(m);
       var isRead = me && readers.indexOf(me) !== -1;
+      var bodyTxt = m.content || m.text || m.body || m.message || "";
+      var authorTxt = m.author || m.sender || m.user_name || "スタッフ";
       var cls = "memo-box" + (m.is_important ? " imp" : "");
       return '<div class="' + cls + '">' +
-        '<div style="display:flex; justify-content:space-between; font-size:11px; color:#718096; margin-bottom:4px;"><span>投稿: ' + escapeHtml(m.author) + '</span><span>既読: ' + readers.length + '名</span></div>' +
-        '<div style="font-size:14px; font-weight:bold; margin-bottom:6px; white-space:pre-wrap;">' + (m.is_important ? "⚠️ " : "") + escapeHtml(m.content) + '</div>' +
+        '<div style="display:flex; justify-content:space-between; font-size:11px; color:#718096; margin-bottom:4px;"><span>投稿: ' + escapeHtml(authorTxt) + '</span><span>既読: ' + readers.length + '名</span></div>' +
+        '<div style="font-size:14px; font-weight:bold; margin-bottom:6px; white-space:pre-wrap;">' + (m.is_important ? "⚠️ " : "") + escapeHtml(bodyTxt) + '</div>' +
         '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
           '<span style="font-size:11px; color:#4a5568;">既読: ' + (readers.map(escapeHtml).join(", ") || "なし") + '</span>' +
           '<div style="display:flex; gap:6px;">' +
@@ -308,6 +316,7 @@
         ? list.map(renderMemoCardHtml).join("")
         : '<div style="text-align:center; font-size:12px; color:#718096; padding:6px;">この日の伝達事項はありません</div>';
     }
+
     // ここから i-12
     function isClosed(ds, dow) {
       if (customClosed[ds] !== undefined) return customClosed[ds];
@@ -382,7 +391,7 @@
       document.getElementById("day-modal").style.display = "flex";
     }
     
-      // ここから i-14
+       // ここから i-14
     document.getElementById("prev-m").onclick = function() { curMonth--; if(curMonth<1){curMonth=12;curYear--;} renderCal(); };
     document.getElementById("next-m").onclick = function() { curMonth++; if(curMonth>12){curMonth=1;curYear++;} renderCal(); };
     document.getElementById("this-m").onclick = function() {
@@ -427,13 +436,14 @@
         author: author,
         content: content,
         is_important: document.getElementById("memo-imp").checked,
-        read_by: author
+        read_by: [author]
       };
       var res = await api("/memos", { method: "POST", body: JSON.stringify(payload) });
       if (!res.ok) {
-        var errTxt = await res.text();
-        return alert("伝達登録エラー: " + errTxt + "\n※Supabaseで ALTER TABLE memos ADD COLUMN IF NOT EXISTS date text; を実行してください");
+        payload.read_by = author;
+        res = await api("/memos", { method: "POST", body: JSON.stringify(payload) });
       }
+      if (!res.ok) return alert("伝達登録エラー: " + await res.text());
       document.getElementById("memo-text").value = "";
       document.getElementById("memo-imp").checked = false;
       document.getElementById("add-memo").disabled = true;
@@ -442,9 +452,14 @@
     async function markRead(id) {
       var me = document.getElementById("user-select").value, m = memos.find(function(x){ return x.id === id; });
       if (!me || !m) return;
-      var arr = m.read_by ? m.read_by.split(",").filter(Boolean) : [];
+      var arr = getReadersList(m);
       if (arr.indexOf(me) === -1) arr.push(me);
-      await api("/memos?id=eq." + id, { method: "PATCH", body: JSON.stringify({ read_by: arr.join(",") }) }); await loadAll();
+      var bodyVal = Array.isArray(m.read_by) ? arr : arr.join(",");
+      var res = await api("/memos?id=eq." + id, { method: "PATCH", body: JSON.stringify({ read_by: bodyVal }) });
+      if (!res.ok) {
+        await api("/memos?id=eq." + id, { method: "PATCH", body: JSON.stringify({ read_by: arr }) });
+      }
+      await loadAll();
     }
     async function delMemo(id) { if(confirm("削除しますか？")) { await api("/memos?id=eq." + id, { method: "DELETE" }); await loadAll(); } }
   </script>
