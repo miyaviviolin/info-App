@@ -81,7 +81,6 @@
         <span style="font-size:12px; font-weight:bold;">表示者:</span>
         <select id="user-select" style="width:auto; margin:0; padding:6px 10px;"></select>
         <button class="btn" id="open-admin">⚙️ 職員登録</button>
-        <button class="btn" id="open-owner" style="background:#edf2f7; border:1px solid #cbd5e0;">🔐 管理画面</button>
       </div>
     </div>
 
@@ -113,7 +112,11 @@
         <span class="memo-cnt" style="padding:2px 6px;">💬伝達件数</span>
       </div>
     </div>
-    <div class="ver-foot">Ver.2.3.0　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:8px;">
+      <div style="width:80px;"></div>
+      <div class="ver-foot" style="margin:0;">Ver.2.3.1　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <button type="button" class="btn btn-sm" id="open-owner" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px;">🔐 管理画面</button>
+    </div>
   </div>
 
 
@@ -175,9 +178,6 @@
           <input type="text" id="new-staff" placeholder="氏名（例：山田 / 寺田）">
           <button class="btn btn-primary" id="add-staff" disabled style="width:100%;">職員を追加する</button>
         </div>
-        <div style="font-size:11px; color:#718096; text-align:center;">
-          ※職種・誕生日・パート勤務時間の登録や変更は右上の「🔐 管理画面」から行えます
-        </div>
       </div>
       <div class="modal-footer">
         <button class="btn" id="close-admin" style="width:100%;">閉じる</button>
@@ -191,8 +191,8 @@
       <div class="modal-scroll">
         <div id="owner-login-box" class="card">
           <div style="font-size:13px; font-weight:bold; margin-bottom:8px; text-align:center;">管理者IDとPINを入力してください</div>
-          <input type="text" id="owner-id" placeholder="管理者ID（例：fukui）" autocapitalize="off">
-          <input type="password" id="owner-pin" inputmode="numeric" maxlength="8" placeholder="PINコード（例：0291）" onkeydown="if(event.key==='Enter')loginOwner()">
+          <input type="text" id="owner-id" placeholder="管理者ID" autocapitalize="off">
+          <input type="password" id="owner-pin" inputmode="numeric" maxlength="8" placeholder="PINコード" onkeydown="if(event.key==='Enter')loginOwner()">
           <button type="button" class="btn btn-primary" style="width:100%;" onclick="loginOwner()">認証して管理画面を開く</button>
         </div>
 
@@ -215,7 +215,6 @@
     var SB_KEY = "sb_publishable_nfJsyzjRbQ8jeIHgVHwoqg_-B1glb0G";
     var ADMIN_ID = "291DC";
     var ADMIN_PIN = "5344";
-
     var ownerUnlocked = false;
     function getTodayStr() {
       var d = new Date();
