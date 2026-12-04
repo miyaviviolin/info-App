@@ -89,7 +89,10 @@
 
     <div class="card">
       <div class="cal-head">
-        <button class="btn" id="prev-m">◀ 前月</button>
+        <div style="display:flex; gap:5px;">
+          <button class="btn" id="prev-m">◀ 前月</button>
+          <button class="btn btn-primary btn-sm" id="this-m">今月</button>
+        </div>
         <strong id="m-title" style="font-size:16px;"></strong>
         <button class="btn" id="next-m">翌月 ▶</button>
       </div>
@@ -101,8 +104,9 @@
         <span class="memo-cnt" style="padding:2px 6px;">💬伝達件数</span>
       </div>
     </div>
-    <div class="ver-foot">Ver.2.2.0　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+    <div class="ver-foot">Ver.2.2.1　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
   </div>
+
 <!-- ここから i-6 -->
   <div class="modal" id="day-modal">
     <div class="modal-body">
@@ -368,9 +372,18 @@
       renderDayModalLists();
       document.getElementById("day-modal").style.display = "flex";
     }
+    
     // ここから i-14
     document.getElementById("prev-m").onclick = function() { curMonth--; if(curMonth<1){curMonth=12;curYear--;} renderCal(); };
     document.getElementById("next-m").onclick = function() { curMonth++; if(curMonth>12){curMonth=1;curYear++;} renderCal(); };
+    document.getElementById("this-m").onclick = function() {
+      var now = new Date();
+      curYear = now.getFullYear();
+      curMonth = now.getMonth() + 1;
+      selDate = getTodayStr();
+      renderCal();
+      renderSelectedDayPanel();
+    };
     document.getElementById("close-day").onclick = function() { document.getElementById("day-modal").style.display="none"; };
     document.getElementById("open-admin").onclick = function() { document.getElementById("admin-modal").style.display="flex"; };
     document.getElementById("close-admin").onclick = function() { document.getElementById("admin-modal").style.display="none"; };
