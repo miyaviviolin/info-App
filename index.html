@@ -23,39 +23,44 @@
 <!-- ここから i-2 -->
   <style>
     * { box-sizing: border-box; font-family: sans-serif; }
-    body { margin: 0; padding: 12px; background: #e6f4f1; color: #2d3748; display: flex; justify-content: center; touch-action: manipulation; }
-    .box { width: 100%; max-width: 780px; background: #e6f4f1; border-radius: 24px; padding: 18px; box-shadow: 8px 8px 16px #c4dad5, -8px -8px 16px #ffffff; }
-    .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
-    .btn { background: #e6f4f1; border: none; border-radius: 12px; padding: 8px 12px; font-weight: bold; color: #2d3748; cursor: pointer; box-shadow: 4px 4px 8px #c4dad5, -4px -4px 8px #ffffff; font-size: 13px; }
-    .btn:active { box-shadow: inset 3px 3px 6px #c4dad5, inset -3px -3px 6px #ffffff; }
+    body { margin: 0; padding: 10px; background: #e6f4f1; color: #2d3748; display: flex; justify-content: center; touch-action: manipulation; }
+    .box { width: 100%; max-width: 820px; background: #e6f4f1; border-radius: 24px; padding: 16px; box-shadow: 8px 8px 16px #c4dad5, -8px -8px 16px #ffffff; }
+    .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+    .btn { background: #e6f4f1; border: none; border-radius: 12px; padding: 7px 11px; font-weight: bold; color: #2d3748; cursor: pointer; box-shadow: 3px 3px 6px #c4dad5, -3px -3px 6px #ffffff; font-size: 13px; }
+    .btn:active { box-shadow: inset 2px 2px 5px #c4dad5, inset -2px -2px 5px #ffffff; }
     .btn-primary { background: #319795 !important; color: #fff !important; }
     .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
-    .btn-danger { background: #feb2b2 !important; color: #742a2a !important; padding: 5px 10px; font-size: 12px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-    .tab { flex: 1; text-align: center; padding: 10px; border-radius: 14px; font-weight: bold; cursor: pointer; background: #e6f4f1; box-shadow: 4px 4px 8px #c4dad5, -4px -4px 8px #ffffff; }
-    .tab.active { background: #319795; color: #fff; box-shadow: inset 3px 3px 6px #285e61; }
+    .btn-blue { background: #3182ce !important; color: #fff !important; }
+    .btn-danger { background: #feb2b2 !important; color: #742a2a !important; padding: 4px 9px; font-size: 11px; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
 /* ここから i-3 */
     .card { background: #e6f4f1; border-radius: 16px; padding: 12px; margin-bottom: 12px; box-shadow: inset 3px 3px 6px #c4dad5, inset -3px -3px 6px #ffffff; }
-    .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .today-panel { background: #fff; border-radius: 16px; padding: 12px; margin-bottom: 12px; border: 2px solid #81e6d9; box-shadow: 0 3px 8px rgba(0,0,0,0.05); }
+    .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
     .dow { font-weight: bold; font-size: 12px; color: #4a5568; padding-bottom: 4px; }
-    .day { min-height: 68px; border-radius: 10px; padding: 3px 2px; background: #e6f4f1; box-shadow: 2px 2px 5px #c4dad5, -2px -2px 5px #ffffff; cursor: pointer; display: flex; flex-direction: column; align-items: stretch; overflow: hidden; }
+    .day { min-height: 76px; border-radius: 10px; padding: 3px 2px; background: #e6f4f1; box-shadow: 2px 2px 5px #c4dad5, -2px -2px 5px #ffffff; cursor: pointer; display: flex; flex-direction: column; align-items: stretch; overflow: hidden; }
     .day.closed { background: #edf2f7; color: #a0aec0; box-shadow: none; border: 1px solid #cbd5e0; }
     .day.today { border: 2px solid #319795; }
-    .day-num { font-size: 12px; font-weight: bold; text-align: center; margin-bottom: 2px; }
+    .day.selected { outline: 2px solid #2b6cb0; background: #ebf8ff; }
+    .day-top { display: flex; justify-content: space-between; align-items: center; padding: 0 2px; margin-bottom: 2px; }
+    .day-num { font-size: 12px; font-weight: bold; }
+    .memo-cnt { font-size: 10px; font-weight: bold; background: #bee3f8; color: #1a365d; padding: 0 4px; border-radius: 6px; }
+    .memo-cnt.imp { background: #feb2b2; color: #742a2a; }
+/* ここから i-4 */
     .lv-tag { font-size: 9.5px; font-weight: bold; line-height: 1.2; padding: 1px 2px; margin-bottom: 1px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
     .lv-full { background: #fed7d7; color: #742a2a; }
     .lv-am { background: #feebc8; color: #744210; }
     .lv-pm { background: #bee3f8; color: #1a365d; }
-    .role-pill { font-size: 11px; padding: 2px 7px; border-radius: 7px; font-weight: bold; background: #ebf8ff; color: #2b6cb0; border: 1px solid #bee3f8; }
-/* ここから i-4 */
-    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100; }
-    .modal-body { width: 100%; max-width: 440px; max-height: 88vh; display: flex; flex-direction: column; background: #e6f4f1; border-radius: 22px; padding: 18px; box-shadow: 8px 8px 16px #9fb8b3; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 100; }
+    .modal-body { width: 100%; max-width: 500px; max-height: 90vh; display: flex; flex-direction: column; background: #e6f4f1; border-radius: 22px; padding: 16px; box-shadow: 8px 8px 16px #9fb8b3; }
     .modal-scroll { flex: 1; overflow-y: auto; padding-right: 4px; min-height: 0; }
-    .modal-footer { display: flex; gap: 8px; padding-top: 12px; margin-top: 8px; border-top: 1px solid #cbd5e0; flex-shrink: 0; }
-    input[type="text"], input[type="date"], textarea, select { width: 100%; padding: 9px 11px; border: none; border-radius: 12px; background: #e6f4f1; box-shadow: inset 3px 3px 6px #c4dad5, inset -3px -3px 6px #ffffff; font-size: 14px; margin-bottom: 10px; color: #2d3748; }
-    .bday-banner { background: linear-gradient(135deg, #fff5f7, #fed7e2); border: 2px solid #f687b3; color: #97266d; padding: 10px; border-radius: 14px; text-align: center; font-weight: bold; margin-bottom: 12px; font-size: 14px; }
-    .item-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #cbd5e0; font-size: 14px; }
+    .modal-footer { display: flex; gap: 8px; padding-top: 10px; margin-top: 8px; border-top: 1px solid #cbd5e0; flex-shrink: 0; }
+    input[type="text"], input[type="date"], textarea, select { width: 100%; padding: 8px 10px; border: none; border-radius: 12px; background: #e6f4f1; box-shadow: inset 3px 3px 6px #c4dad5, inset -3px -3px 6px #ffffff; font-size: 14px; margin-bottom: 8px; color: #2d3748; font-family: inherit; }
+    .bday-banner { background: linear-gradient(135deg, #fff5f7, #fed7e2); border: 2px solid #f687b3; color: #97266d; padding: 9px; border-radius: 14px; text-align: center; font-weight: bold; margin-bottom: 10px; font-size: 13px; }
+    .memo-box { background: #fff; border-radius: 12px; padding: 9px 11px; margin-bottom: 8px; border: 1px solid #cbd5e0; }
+    .memo-box.imp { border: 2px solid #e53e3e; background: #fff5f5; }
+    .item-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 8px; border-bottom: 1px solid #cbd5e0; font-size: 13px; }
     .ver-foot { text-align: center; font-size: 11px; color: #6b8782; font-weight: bold; margin-top: 8px; }
   </style>
 </head>
@@ -64,7 +69,7 @@
   <div class="box">
     <div class="head">
       <strong style="font-size:17px;">📋 伝達・年休管理</strong>
-      <div style="display:flex; gap:6px; align-items:center;">
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
         <span style="font-size:12px; font-weight:bold;">表示者:</span>
         <select id="user-select" style="width:auto; margin:0; padding:6px 10px;"></select>
         <button class="btn" id="open-admin">⚙️ 設定</button>
@@ -74,68 +79,72 @@
     <div id="bday-area"></div>
     <div id="status" style="color:#e53e3e; font-size:12px; font-weight:bold; text-align:center;"></div>
 
-    <div class="tabs">
-      <div class="tab active" id="t-leave">🗓️ 年休カレンダー</div>
-      <div class="tab" id="t-memo">💬 伝達ボード</div>
+    <div class="today-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+        <strong id="sel-date-heading" style="font-size:15px; color:#285e61;"></strong>
+        <button class="btn btn-primary btn-sm" onclick="openDay(selDate)">＋ この日に伝達・年休を登録</button>
+      </div>
+      <div id="sel-day-memos"></div>
     </div>
 
-    <div id="view-leave">
-      <div class="card">
-        <div class="cal-head">
-          <button class="btn" id="prev-m">◀ 前月</button>
-          <strong id="m-title" style="font-size:16px;"></strong>
-          <button class="btn" id="next-m">翌月 ▶</button>
-        </div>
-        <div class="grid" id="cal-grid"></div>
-        <div style="display:flex; justify-content:center; gap:8px; font-size:11px; font-weight:bold; margin-top:8px;">
-          <span class="lv-tag lv-full" style="padding:2px 6px;">氏名(全休)</span>
-          <span class="lv-tag lv-am" style="padding:2px 6px;">氏名(前)=午前休</span>
-          <span class="lv-tag lv-pm" style="padding:2px 6px;">氏名(後)=午後休</span>
-        </div>
+    <div class="card">
+      <div class="cal-head">
+        <button class="btn" id="prev-m">◀ 前月</button>
+        <strong id="m-title" style="font-size:16px;"></strong>
+        <button class="btn" id="next-m">翌月 ▶</button>
+      </div>
+      <div class="grid" id="cal-grid"></div>
+      <div style="display:flex; justify-content:center; gap:8px; font-size:11px; font-weight:bold; margin-top:8px; flex-wrap:wrap;">
+        <span class="lv-tag lv-full" style="padding:2px 6px;">氏名(全休)</span>
+        <span class="lv-tag lv-am" style="padding:2px 6px;">氏名(前)=午前休</span>
+        <span class="lv-tag lv-pm" style="padding:2px 6px;">氏名(後)=午後休</span>
+        <span class="memo-cnt" style="padding:2px 6px;">💬伝達件数</span>
       </div>
     </div>
-<!-- ここから i-6 -->
-    <div id="view-memo" style="display:none;">
-      <div class="card">
-        <textarea id="memo-text" rows="2" placeholder="全スタッフへの伝達事項を入力..."></textarea>
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <label style="font-size:13px; font-weight:bold; cursor:pointer;"><input type="checkbox" id="memo-imp"> ⚠️ 重要伝達（赤い枠）</label>
-          <button class="btn btn-primary" id="add-memo" disabled>伝達を投稿する</button>
-        </div>
-      </div>
-      <div id="memo-list"></div>
-    </div>
-    <div class="ver-foot">Ver.2.1.0　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+    <div class="ver-foot">Ver.2.2.0　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
   </div>
-<!-- ここから i-7 -->
+<!-- ここから i-6 -->
   <div class="modal" id="day-modal">
     <div class="modal-body">
-      <h3 id="modal-date-title" style="margin:0 0 12px; text-align:center;"></h3>
+      <h3 id="modal-date-title" style="margin:0 0 10px; text-align:center; color:#285e61;"></h3>
       <div class="modal-scroll">
-        <div style="margin-bottom:10px; text-align:center;">
-          <button class="btn" id="toggle-closed" style="width:100%;"></button>
-        </div>
         <div class="card">
-          <div style="font-size:13px; font-weight:bold; margin-bottom:6px;">年休の登録</div>
-          <select id="leave-staff"></select>
-          <select id="leave-type">
-            <option value="全休">全休</option>
-            <option value="午前休">午前休</option>
-            <option value="午後休">午後休</option>
-          </select>
-          <button class="btn btn-primary" id="save-leave" style="width:100%;">この内容で年休登録</button>
+          <div style="font-size:13px; font-weight:bold; color:#2b6cb0; margin-bottom:6px;">💬 この日の伝達事項を追加</div>
+          <textarea id="memo-text" rows="2" placeholder="この日の伝達事項を入力..."></textarea>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <label style="font-size:12px; font-weight:bold; cursor:pointer;"><input type="checkbox" id="memo-imp"> ⚠️ 重要伝達（赤枠）</label>
+            <button class="btn btn-blue btn-sm" id="add-memo" disabled>伝達を登録</button>
+          </div>
+          <div id="modal-memo-list" style="margin-top:8px;"></div>
         </div>
-        <div id="day-leave-list" style="margin-top:8px;"></div>
+
+        <div class="card">
+          <div style="font-size:13px; font-weight:bold; color:#285e61; margin-bottom:6px;">🗓️ この日の年休登録</div>
+          <div style="display:flex; gap:6px;">
+            <select id="leave-staff" style="flex:1.4; margin:0;"></select>
+            <select id="leave-type" style="flex:1; margin:0;">
+              <option value="全休">全休</option>
+              <option value="午前休">午前休</option>
+              <option value="午後休">午後休</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="save-leave" style="white-space:nowrap;">登録</button>
+          </div>
+          <div id="day-leave-list" style="margin-top:8px;"></div>
+        </div>
+
+        <div style="text-align:center;">
+          <button class="btn btn-sm" id="toggle-closed" style="width:100%;"></button>
+        </div>
       </div>
       <div class="modal-footer">
         <button class="btn" id="close-day" style="width:100%;">閉じる</button>
       </div>
     </div>
   </div>
-<!-- ここから i-8 -->
+<!-- ここから i-7 -->
   <div class="modal" id="admin-modal">
     <div class="modal-body">
-      <h3 style="margin:0 0 10px; text-align:center;">⚙️ 職員の登録・職種設定</h3>
+      <h3 style="margin:0 0 10px; text-align:center; color:#285e61;">⚙️ 職員の登録・職種設定</h3>
       <div class="modal-scroll">
         <div class="card">
           <div style="font-size:13px; font-weight:bold; margin-bottom:6px;">新規スタッフ追加（氏名・職種・誕生日）</div>
@@ -161,13 +170,17 @@
   </div>
 
   <script>
-    // ここから i-8 (JS開始)
+    // ここから i-7 (JS開始)
     var SB_URL = "https://" + "krwddlhwqkgggyxdcncn" + ".supabase.co/rest/v1";
     var SB_KEY = "sb_publishable_nfJsyzjRbQ8jeIHgVHwoqg_-B1glb0G";
+    function getTodayStr() {
+      var d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+    }
     var curYear = new Date().getFullYear(), curMonth = new Date().getMonth() + 1;
-    var staffs = [], leaves = [], memos = [], customClosed = {}, holidays = {}, selDate = "";
+    var staffs = [], leaves = [], memos = [], customClosed = {}, holidays = {}, selDate = getTodayStr();
     var ROLE_LABELS = { DH: "社員DH", DA_ASSIST: "社員DA", PART_DH: "パDH", PART_DA: "パDA", DA_RECEPT: "受付DA" };
-    // ここから i-9
+    // ここから i-8
     fetch("https://" + "holidays-jp.github.io" + "/api/v1/date.json").then(function(r){ return r.json(); }).then(function(d){ holidays = d; renderCal(); }).catch(function(){});
 
     function api(path, opt) {
@@ -189,7 +202,7 @@
 
     document.getElementById("memo-text").oninput = function(e) { document.getElementById("add-memo").disabled = !e.target.value.trim(); };
     document.getElementById("new-staff").oninput = function(e) { document.getElementById("add-staff").disabled = !e.target.value.trim(); };
-    // ここから i-10
+    // ここから i-9
     async function loadAll() {
       try {
         var r1 = await api("/staff?order=id.asc");
@@ -206,14 +219,15 @@
         customClosed = {};
         if (r4.ok) (await r4.json()).forEach(function(x){ customClosed[x.date] = x.is_closed; });
 
-        renderStaff(); renderCal(); renderMemos(); checkBday();
+        renderStaff(); renderCal(); renderSelectedDayPanel(); checkBday();
+        if (document.getElementById("day-modal").style.display === "flex") renderDayModalLists();
         document.getElementById("status").innerText = "";
       } catch (e) {
         document.getElementById("status").innerText = "通信エラー: " + e.message;
       }
     }
     loadAll(); setInterval(loadAll, 8000);
-    // ここから i-11
+    // ここから i-10
     function checkBday() {
       var d = new Date(), mmdd = String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
       var hits = staffs.filter(function(s){ return s.birthday && s.birthday.slice(5) === mmdd; });
@@ -225,7 +239,7 @@
       var uSel = document.getElementById("user-select"), prev = uSel.value || localStorage.getItem("me") || "";
       uSel.innerHTML = staffs.map(function(s){ return '<option value="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + '</option>'; }).join("");
       if (prev) uSel.value = prev;
-      uSel.onchange = function() { localStorage.setItem("me", uSel.value); renderMemos(); };
+      uSel.onchange = function() { localStorage.setItem("me", uSel.value); renderSelectedDayPanel(); };
 
       document.getElementById("leave-staff").innerHTML = staffs.map(function(s){
         var rTxt = s.role && ROLE_LABELS[s.role] ? " [" + ROLE_LABELS[s.role] + "]" : "";
@@ -248,6 +262,39 @@
           '<button class="btn btn-danger" onclick="delStaff(' + s.id + ')">削除</button></div>';
       }).join("");
     }
+    // ここから i-11
+    function memoMatchesDate(m, ds) {
+      if (m.date) return m.date === ds;
+      return ds === getTodayStr();
+    }
+
+    function renderMemoCardHtml(m) {
+      var me = document.getElementById("user-select").value;
+      var readers = m.read_by ? m.read_by.split(",").filter(Boolean) : [];
+      var isRead = me && readers.indexOf(me) !== -1;
+      var cls = "memo-box" + (m.is_important ? " imp" : "");
+      return '<div class="' + cls + '">' +
+        '<div style="display:flex; justify-content:space-between; font-size:11px; color:#718096; margin-bottom:4px;"><span>投稿: ' + escapeHtml(m.author) + '</span><span>既読: ' + readers.length + '名</span></div>' +
+        '<div style="font-size:14px; font-weight:bold; margin-bottom:6px; white-space:pre-wrap;">' + (m.is_important ? "⚠️ " : "") + escapeHtml(m.content) + '</div>' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
+          '<span style="font-size:11px; color:#4a5568;">既読: ' + (readers.map(escapeHtml).join(", ") || "なし") + '</span>' +
+          '<div style="display:flex; gap:6px;">' +
+            (isRead ? '<span style="font-size:12px; color:#319795; font-weight:bold;">✅ 既読済</span>' : '<button class="btn btn-primary btn-sm" onclick="markRead(' + m.id + ')">既読にする</button>') +
+            '<button class="btn btn-danger" onclick="delMemo(' + m.id + ')">削除</button>' +
+          '</div></div></div>';
+    }
+
+    function renderSelectedDayPanel() {
+      var p = selDate.split("-").map(Number);
+      var dows = ["日","月","火","水","木","金","土"];
+      var dow = dows[new Date(p[0], p[1]-1, p[2]).getDay()];
+      var isToday = (selDate === getTodayStr());
+      document.getElementById("sel-date-heading").innerText = (isToday ? "📢 本日の伝達（" : "📅 選択日の伝達（") + p[1] + "/" + p[2] + " " + dow + "）";
+      var list = memos.filter(function(m){ return memoMatchesDate(m, selDate); });
+      document.getElementById("sel-day-memos").innerHTML = list.length
+        ? list.map(renderMemoCardHtml).join("")
+        : '<div style="text-align:center; font-size:12px; color:#718096; padding:6px;">この日の伝達事項はありません</div>';
+    }
     // ここから i-12
     function isClosed(ds, dow) {
       if (customClosed[ds] !== undefined) return customClosed[ds];
@@ -258,59 +305,70 @@
       document.getElementById("m-title").innerText = curYear + "年 " + curMonth + "月";
       var dows = ["日","月","火","水","木","金","土"], html = dows.map(function(d){ return '<div class="dow">' + d + '</div>'; }).join("");
       var firstDow = new Date(curYear, curMonth - 1, 1).getDay(), lastDate = new Date(curYear, curMonth, 0).getDate();
-      var todayStr = new Date().toISOString().slice(0,10);
+      var todayStr = getTodayStr();
       for (var i = 0; i < firstDow; i++) html += '<div></div>';
       for (var d = 1; d <= lastDate; d++) {
         var ds = curYear + "-" + String(curMonth).padStart(2,"0") + "-" + String(d).padStart(2,"0");
         var dow = new Date(curYear, curMonth - 1, d).getDay(), closed = isClosed(ds, dow);
         var dayLvs = leaves.filter(function(l){ return l.date === ds; });
+        var dayMemos = memos.filter(function(m){ return memoMatchesDate(m, ds); });
+        var hasImp = dayMemos.some(function(m){ return m.is_important; });
+        var mmdd = ds.slice(5);
+        var hasBday = staffs.some(function(s){ return s.birthday && s.birthday.slice(5) === mmdd; });
+
         var tagsHtml = dayLvs.map(function(l){
           var cls = (l.type === "午前休") ? "lv-am" : (l.type === "午後休" ? "lv-pm" : "lv-full");
           return '<div class="lv-tag ' + cls + '">' + escapeHtml(formatLeaveBadge(l)) + '</div>';
         }).join("");
-        html += '<div class="day ' + (closed ? "closed " : "") + (ds === todayStr ? "today" : "") + '" onclick="openDay(\'' + ds + '\',' + closed + ')">' +
-          '<div class="day-num">' + d + '</div>' + tagsHtml + '</div>';
+
+        var mBadge = dayMemos.length ? '<span class="memo-cnt' + (hasImp ? ' imp' : '') + '">💬' + dayMemos.length + '</span>' : '';
+        var bIcon = hasBday ? '<span style="font-size:10px;">🎂</span>' : '';
+        var clsList = ["day"];
+        if (closed) clsList.push("closed");
+        if (ds === todayStr) clsList.push("today");
+        if (ds === selDate) clsList.push("selected");
+
+        html += '<div class="' + clsList.join(" ") + '" onclick="onClickCalDay(\'' + ds + '\')">' +
+          '<div class="day-top"><span class="day-num">' + d + bIcon + '</span>' + mBadge + '</div>' +
+          tagsHtml + '</div>';
       }
       document.getElementById("cal-grid").innerHTML = html;
     }
-    // ここから i-13
-    function openDay(ds, closed) {
+
+    function onClickCalDay(ds) {
       selDate = ds;
+      renderCal();
+      renderSelectedDayPanel();
+      openDay(ds);
+    }
+    // ここから i-13
+    function renderDayModalLists() {
+      var dayMemos = memos.filter(function(m){ return memoMatchesDate(m, selDate); });
+      document.getElementById("modal-memo-list").innerHTML = dayMemos.map(renderMemoCardHtml).join("");
+      var dayLvs = leaves.filter(function(l){ return l.date === selDate; });
+      document.getElementById("day-leave-list").innerHTML = dayLvs.map(function(l){
+        return '<div class="item-row"><span><strong>' + escapeHtml(l.name) + '</strong>（' + escapeHtml(l.type) + '）</span>' +
+          '<button class="btn btn-danger" onclick="delLeave(' + l.id + ')">取消</button></div>';
+      }).join("");
+    }
+
+    function openDay(ds) {
+      selDate = ds;
+      var p = ds.split("-").map(Number);
+      var dow = new Date(p[0], p[1]-1, p[2]).getDay();
+      var closed = isClosed(ds, dow);
       document.getElementById("modal-date-title").innerText = ds + (closed ? "（休診日）" : "（診療日）");
       var tb = document.getElementById("toggle-closed");
       tb.innerText = closed ? "この日を【診療日】に変更する" : "この日を【休診日】に変更する";
       tb.onclick = async function() {
         await api("/closed_days?on_conflict=date", { method: "POST", headers: { "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify({ date: ds, is_closed: !closed }) });
-        document.getElementById("day-modal").style.display = "none"; loadAll();
+        await loadAll();
+        openDay(ds);
       };
-      var dayLvs = leaves.filter(function(l){ return l.date === ds; });
-      document.getElementById("day-leave-list").innerHTML = dayLvs.map(function(l){
-        return '<div class="item-row"><span><strong>' + escapeHtml(l.name) + '</strong>（' + escapeHtml(l.type) + '）</span>' +
-          '<button class="btn btn-danger" onclick="delLeave(' + l.id + ')">取消</button></div>';
-      }).join("");
+      renderDayModalLists();
       document.getElementById("day-modal").style.display = "flex";
     }
     // ここから i-14
-    function renderMemos() {
-      var me = document.getElementById("user-select").value;
-      document.getElementById("memo-list").innerHTML = memos.map(function(m){
-        var readers = m.read_by ? m.read_by.split(",").filter(Boolean) : [];
-        var isRead = me && readers.indexOf(me) !== -1;
-        var st = m.is_important ? 'style="border:2px solid #e53e3e; background:#fff5f5;"' : "";
-        return '<div class="card" ' + st + '>' +
-          '<div style="display:flex; justify-content:space-between; font-size:12px; color:#718096; margin-bottom:4px;"><span>投稿: ' + escapeHtml(m.author) + '</span><span>既読: ' + readers.length + '名</span></div>' +
-          '<div style="font-size:14px; font-weight:bold; margin-bottom:8px; white-space:pre-wrap;">' + (m.is_important ? "⚠️ " : "") + escapeHtml(m.content) + '</div>' +
-          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
-            '<span style="font-size:11px; color:#4a5568;">既読者: ' + (readers.map(escapeHtml).join(", ") || "なし") + '</span>' +
-            '<div style="display:flex; gap:6px;">' +
-              (isRead ? '<span style="font-size:12px; color:#319795; font-weight:bold;">✅ 既読済</span>' : '<button class="btn btn-primary" style="padding:5px 10px; font-size:12px;" onclick="markRead(' + m.id + ')">既読にする</button>') +
-              '<button class="btn btn-danger" onclick="delMemo(' + m.id + ')">削除</button>' +
-            '</div></div></div>';
-      }).join("");
-    }
-    // ここから i-15
-    document.getElementById("t-leave").onclick = function() { document.getElementById("view-leave").style.display="block"; document.getElementById("view-memo").style.display="none"; document.getElementById("t-leave").classList.add("active"); document.getElementById("t-memo").classList.remove("active"); };
-    document.getElementById("t-memo").onclick = function() { document.getElementById("view-leave").style.display="none"; document.getElementById("view-memo").style.display="block"; document.getElementById("t-memo").classList.add("active"); document.getElementById("t-leave").classList.remove("active"); };
     document.getElementById("prev-m").onclick = function() { curMonth--; if(curMonth<1){curMonth=12;curYear--;} renderCal(); };
     document.getElementById("next-m").onclick = function() { curMonth++; if(curMonth>12){curMonth=1;curYear++;} renderCal(); };
     document.getElementById("close-day").onclick = function() { document.getElementById("day-modal").style.display="none"; };
@@ -321,9 +379,9 @@
       var name = document.getElementById("leave-staff").value, type = document.getElementById("leave-type").value;
       if (!name) return alert("職員を先に登録してください");
       await api("/leaves", { method: "POST", body: JSON.stringify({ date: selDate, name: name, type: type }) });
-      document.getElementById("day-modal").style.display = "none"; loadAll();
+      await loadAll();
     };
-    async function delLeave(id) { await api("/leaves?id=eq." + id, { method: "DELETE" }); document.getElementById("day-modal").style.display = "none"; loadAll(); }
+    async function delLeave(id) { await api("/leaves?id=eq." + id, { method: "DELETE" }); await loadAll(); }
 
     document.getElementById("add-staff").onclick = async function() {
       var name = document.getElementById("new-staff").value.trim(), bday = document.getElementById("new-bday").value || null;
@@ -332,25 +390,29 @@
       var res = await api("/staff", { method: "POST", body: JSON.stringify({ name: name, birthday: bday, role: role }) });
       if (!res.ok) return alert("登録エラー: " + await res.text());
       document.getElementById("new-staff").value = ""; document.getElementById("new-bday").value = ""; document.getElementById("new-staff-role").value = "";
-      document.getElementById("add-staff").disabled = true; loadAll();
+      document.getElementById("add-staff").disabled = true; await loadAll();
     };
-    async function updateStaffRole(id, roleVal) { await api("/staff?id=eq." + id, { method: "PATCH", body: JSON.stringify({ role: roleVal }) }); loadAll(); }
-    async function delStaff(id) { if(confirm("削除しますか？")) { await api("/staff?id=eq." + id, { method: "DELETE" }); loadAll(); } }
+    async function updateStaffRole(id, roleVal) { await api("/staff?id=eq." + id, { method: "PATCH", body: JSON.stringify({ role: roleVal }) }); await loadAll(); }
+    async function delStaff(id) { if(confirm("削除しますか？")) { await api("/staff?id=eq." + id, { method: "DELETE" }); await loadAll(); } }
 
     document.getElementById("add-memo").onclick = async function() {
       var content = document.getElementById("memo-text").value.trim(), author = document.getElementById("user-select").value || "スタッフ";
       if (!content) return;
-      await api("/memos", { method: "POST", body: JSON.stringify({ author: author, content: content, is_important: document.getElementById("memo-imp").checked, read_by: author }) });
-      document.getElementById("memo-text").value = ""; document.getElementById("memo-imp").checked = false; document.getElementById("add-memo").disabled = true; loadAll();
+      var res = await api("/memos", { method: "POST", body: JSON.stringify({ date: selDate, author: author, content: content, is_important: document.getElementById("memo-imp").checked, read_by: author }) });
+      if (!res.ok) {
+        await api("/memos", { method: "POST", body: JSON.stringify({ author: author, content: "[" + selDate + "] " + content, is_important: document.getElementById("memo-imp").checked, read_by: author }) });
+      }
+      document.getElementById("memo-text").value = ""; document.getElementById("memo-imp").checked = false; document.getElementById("add-memo").disabled = true;
+      await loadAll();
     };
     async function markRead(id) {
       var me = document.getElementById("user-select").value, m = memos.find(function(x){ return x.id === id; });
       if (!me || !m) return;
       var arr = m.read_by ? m.read_by.split(",").filter(Boolean) : [];
       if (arr.indexOf(me) === -1) arr.push(me);
-      await api("/memos?id=eq." + id, { method: "PATCH", body: JSON.stringify({ read_by: arr.join(",") }) }); loadAll();
+      await api("/memos?id=eq." + id, { method: "PATCH", body: JSON.stringify({ read_by: arr.join(",") }) }); await loadAll();
     }
-    async function delMemo(id) { if(confirm("削除しますか？")) { await api("/memos?id=eq." + id, { method: "DELETE" }); loadAll(); } }
+    async function delMemo(id) { if(confirm("削除しますか？")) { await api("/memos?id=eq." + id, { method: "DELETE" }); await loadAll(); } }
   </script>
 </body>
 </html>
