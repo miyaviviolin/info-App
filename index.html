@@ -115,6 +115,14 @@
         <div class="card">
           <div style="font-size:13px; font-weight:bold; color:#2b6cb0; margin-bottom:6px;">💬 この日の伝達事項を追加</div>
           <textarea id="memo-text" rows="2" placeholder="この日の伝達事項を入力..."></textarea>
+          <div style="margin-bottom:8px;">
+            <label class="btn btn-sm" style="display:inline-flex; align-items:center; gap:5px; background:#fff; border:1px solid #cbd5e0;">
+              📎 写真・PDFを添付
+              <input type="file" id="memo-file" accept="image/*,application/pdf" style="display:none;" onchange="onSelectMemoFile(this)">
+            </label>
+            <span id="memo-file-lbl" style="font-size:11px; font-weight:bold; color:#2b6cb0; margin-left:6px;"></span>
+            <button type="button" class="btn btn-danger" id="clear-file-btn" style="display:none; margin-left:4px;" onclick="clearMemoFile()">取消</button>
+          </div>
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
             <label style="font-size:12px; font-weight:bold; cursor:pointer;"><input type="checkbox" id="memo-imp"> ⚠️ 重要伝達（赤枠）</label>
             <button class="btn btn-blue btn-sm" id="add-memo" disabled>伝達を登録</button>
@@ -145,6 +153,8 @@
       </div>
     </div>
   </div>
+
+
 <!-- ここから i-7 -->
   <div class="modal" id="admin-modal">
     <div class="modal-body">
@@ -287,16 +297,44 @@
       return ds === getTodayStr();
     }
 
+    function openAttachment(idx) {
+      var m = memos[idx];
+      if (!m) return;
+      var src = m.file_data || m.file_url || m.attachment || m.image_url || m.pdf_url || "";
+      if (!src) return;
+      var w = window.open("", "_blank");
+      if (!w) { alert("ポップアップがブロックされました。ブラウザの設定で許可してください。"); return; }
+      if (src.indexOf("data:application/pdf") === 0 || src.toLowerCase().indexOf(".pdf") !== -1) {
+        w.document.write('<iframe src="' + src + '" style="width:100%;height:100vh;border:none;"></iframe>');
+      } else {
+        w.document.write('<html><body style="margin:0;background:#111;display:flex;justify-content:center;align-items:center;min-height:100vh;"><img src="' + src + '" style="max-width:100%;max-height:100vh;"></body></html>');
+      }
+      w.document.close();
+    }
+
     function renderMemoCardHtml(m) {
       var me = document.getElementById("user-select").value;
       var readers = getReadersList(m);
       var isRead = me && readers.indexOf(me) !== -1;
       var bodyTxt = m.content || m.text || m.body || m.message || "";
       var authorTxt = m.author || m.sender || m.user_name || "スタッフ";
+      var fSrc = m.file_data || m.file_url || m.attachment || m.image_url || m.pdf_url || "";
+      var fName = m.file_name || "添付ファイル";
+      var mIdx = memos.indexOf(m);
+      var attachHtml = "";
+      if (fSrc) {
+        var isPdf = (fSrc.indexOf("data:application/pdf") === 0 || fName.toLowerCase().indexOf(".pdf") !== -1 || fSrc.toLowerCase().indexOf(".pdf") !== -1);
+        if (isPdf) {
+          attachHtml = '<div style="margin:6px 0;"><button type="button" class="btn btn-sm" style="background:#edf2f7; border:1px solid #cbd5e0;" onclick="openAttachment(' + mIdx + ')">📄 ' + escapeHtml(fName) + ' を開く</button></div>';
+        } else {
+          attachHtml = '<div style="margin:6px 0;"><img src="' + fSrc + '" onclick="openAttachment(' + mIdx + ')" style="max-width:100%; max-height:180px; border-radius:8px; border:1px solid #cbd5e0; cursor:pointer;" title="タップで拡大"></div>';
+        }
+      }
       var cls = "memo-box" + (m.is_important ? " imp" : "");
       return '<div class="' + cls + '">' +
         '<div style="display:flex; justify-content:space-between; font-size:11px; color:#718096; margin-bottom:4px;"><span>投稿: ' + escapeHtml(authorTxt) + '</span><span>既読: ' + readers.length + '名</span></div>' +
-        '<div style="font-size:14px; font-weight:bold; margin-bottom:6px; white-space:pre-wrap;">' + (m.is_important ? "⚠️ " : "") + escapeHtml(bodyTxt) + '</div>' +
+        (bodyTxt ? '<div style="font-size:14px; font-weight:bold; margin-bottom:6px; white-space:pre-wrap;">' + (m.is_important ? "⚠️ " : "") + escapeHtml(bodyTxt) + '</div>' : '') +
+        attachHtml +
         '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
           '<span style="font-size:11px; color:#4a5568;">既読: ' + (readers.map(escapeHtml).join(", ") || "なし") + '</span>' +
           '<div style="display:flex; gap:6px;">' +
@@ -316,6 +354,7 @@
         ? list.map(renderMemoCardHtml).join("")
         : '<div style="text-align:center; font-size:12px; color:#718096; padding:6px;">この日の伝達事項はありません</div>';
     }
+
 
     // ここから i-12
     function isClosed(ds, dow) {
@@ -391,7 +430,58 @@
       document.getElementById("day-modal").style.display = "flex";
     }
     
-       // ここから i-14
+     // ここから i-14
+    var pendingFileData = "", pendingFileName = "";
+    function updateMemoSubmitState() {
+      var hasTxt = Boolean(document.getElementById("memo-text").value.trim());
+      document.getElementById("add-memo").disabled = !(hasTxt || pendingFileData);
+    }
+    document.getElementById("memo-text").oninput = updateMemoSubmitState;
+
+    function clearMemoFile() {
+      pendingFileData = ""; pendingFileName = "";
+      document.getElementById("memo-file").value = "";
+      document.getElementById("memo-file-lbl").innerText = "";
+      document.getElementById("clear-file-btn").style.display = "none";
+      updateMemoSubmitState();
+    }
+
+    function onSelectMemoFile(inp) {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      pendingFileName = f.name;
+      document.getElementById("memo-file-lbl").innerText = "読込中...";
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        var resUrl = ev.target.result;
+        if (f.type.indexOf("image/") === 0) {
+          var img = new Image();
+          img.onload = function() {
+            var maxW = 1200, w = img.width, h = img.height;
+            if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+            var c = document.createElement("canvas"); c.width = w; c.height = h;
+            c.getContext("2d").drawImage(img, 0, 0, w, h);
+            pendingFileData = c.toDataURL("image/jpeg", 0.78);
+            document.getElementById("memo-file-lbl").innerText = "🖼️ " + f.name;
+            document.getElementById("clear-file-btn").style.display = "inline-block";
+            updateMemoSubmitState();
+          };
+          img.src = resUrl;
+        } else {
+          if (f.size > 4 * 1024 * 1024) {
+            alert("PDFは4MB以下のファイルを選択してください");
+            clearMemoFile();
+            return;
+          }
+          pendingFileData = resUrl;
+          document.getElementById("memo-file-lbl").innerText = "📄 " + f.name;
+          document.getElementById("clear-file-btn").style.display = "inline-block";
+          updateMemoSubmitState();
+        }
+      };
+      reader.readAsDataURL(f);
+    }
+
     document.getElementById("prev-m").onclick = function() { curMonth--; if(curMonth<1){curMonth=12;curYear--;} renderCal(); };
     document.getElementById("next-m").onclick = function() { curMonth++; if(curMonth>12){curMonth=1;curYear++;} renderCal(); };
     document.getElementById("this-m").onclick = function() {
@@ -430,13 +520,15 @@
     document.getElementById("add-memo").onclick = async function() {
       var content = document.getElementById("memo-text").value.trim();
       var author = document.getElementById("user-select").value || "スタッフ";
-      if (!content) return;
+      if (!content && !pendingFileData) return;
       var payload = {
         date: selDate,
         author: author,
         content: content,
         is_important: document.getElementById("memo-imp").checked,
-        read_by: [author]
+        read_by: [author],
+        file_data: pendingFileData || null,
+        file_name: pendingFileName || null
       };
       var res = await api("/memos", { method: "POST", body: JSON.stringify(payload) });
       if (!res.ok) {
@@ -446,7 +538,7 @@
       if (!res.ok) return alert("伝達登録エラー: " + await res.text());
       document.getElementById("memo-text").value = "";
       document.getElementById("memo-imp").checked = false;
-      document.getElementById("add-memo").disabled = true;
+      clearMemoFile();
       await loadAll();
     };
     async function markRead(id) {
@@ -465,3 +557,4 @@
   </script>
 </body>
 </html>
+
