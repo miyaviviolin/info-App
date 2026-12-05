@@ -138,11 +138,11 @@
     <div class="modal-body">
       <h3 id="modal-date-title" style="margin:0 0 10px; text-align:center; color:#285e61;"></h3>
       <div class="modal-scroll">
-        <div class="card">
-          <div style="font-size:13px; font-weight:bold; color:#2b6cb0; margin-bottom:6px;">💬 この日の伝達事項を追加</div>
-          <textarea id="memo-text" rows="2" placeholder="この日の伝達事項を入力..."></textarea>
+        <div style="background:#ebf8ff; border:1.5px solid #90cdf4; border-radius:16px; padding:12px; margin-bottom:12px; box-shadow:0 2px 6px rgba(43,108,176,0.08);">
+          <div style="font-size:13px; font-weight:bold; color:#2b6cb0; margin-bottom:6px;">✏️ この日の伝達事項を新規入力</div>
+          <textarea id="memo-text" rows="2" placeholder="ここに新しい伝達事項を入力..." style="background:#ffffff; box-shadow:inset 1px 1px 4px rgba(0,0,0,0.08); border:1px solid #bee3f8;"></textarea>
           <div style="margin-bottom:8px;">
-            <label class="btn btn-sm" style="display:inline-flex; align-items:center; gap:5px; background:#fff; border:1px solid #cbd5e0;">
+            <label class="btn btn-sm" style="display:inline-flex; align-items:center; gap:5px; background:#fff; border:1px solid #90cdf4;">
               📎 写真・PDFを添付
               <input type="file" id="memo-file" accept="image/*,application/pdf" style="display:none;" onchange="onSelectMemoFile(this)">
             </label>
@@ -153,7 +153,13 @@
             <label style="font-size:12px; font-weight:bold; cursor:pointer;"><input type="checkbox" id="memo-imp"> ⚠️ 重要伝達（赤枠）</label>
             <button class="btn btn-blue btn-sm" id="add-memo" disabled>伝達を登録</button>
           </div>
-          <div id="modal-memo-list" style="margin-top:8px;"></div>
+        </div>
+
+        <div style="background:#ffffff; border:1.5px solid #cbd5e0; border-radius:16px; padding:12px; margin-bottom:12px; box-shadow:0 2px 6px rgba(0,0,0,0.05);">
+          <div style="font-size:13px; font-weight:bold; color:#2d3748; margin-bottom:8px; padding-bottom:5px; border-bottom:1px dashed #cbd5e0;">
+            📋 登録済みの伝達事項 <span id="modal-memo-count" style="font-size:11px; color:#2b6cb0;"></span>
+          </div>
+          <div id="modal-memo-list"></div>
         </div>
 
         <div class="card">
@@ -179,6 +185,7 @@
       </div>
     </div>
   </div>
+
 
 
 <!-- ここから i-7 -->
@@ -518,7 +525,11 @@
     // ここから i-13
     function renderDayModalLists() {
       var dayMemos = memos.filter(function(m){ return memoMatchesDate(m, selDate); });
-      document.getElementById("modal-memo-list").innerHTML = dayMemos.map(renderMemoCardHtml).join("");
+      var cntEl = document.getElementById("modal-memo-count");
+      if (cntEl) cntEl.innerText = "（" + dayMemos.length + "件）";
+      document.getElementById("modal-memo-list").innerHTML = dayMemos.length
+        ? dayMemos.map(renderMemoCardHtml).join("")
+        : '<div style="text-align:center; font-size:12px; color:#718096; padding:6px;">まだ伝達事項は登録されていません</div>';
       var dayLvs = leaves.filter(function(l){ return l.date === selDate; });
       document.getElementById("day-leave-list").innerHTML = dayLvs.map(function(l){
         return '<div class="item-row"><span><strong>' + escapeHtml(l.name) + '</strong>（' + escapeHtml(l.type) + '）</span>' +
@@ -542,6 +553,7 @@
       renderDayModalLists();
       document.getElementById("day-modal").style.display = "flex";
     }
+
     
       // ここから i-14
     var pendingFileData = "", pendingFileName = "";
