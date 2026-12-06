@@ -77,10 +77,10 @@
     .btn-celebrate:active { transform: scale(0.95); }
     .confetti-piece { position: fixed; bottom: -10px; z-index: 9999; pointer-events: none; border-radius: 2px; animation: confettiPop linear forwards; }
     @keyframes confettiPop {
-      0% { transform: translate(0, 0) rotate(0deg) scale(0.6); opacity: 1; }
-      22% { transform: translate(var(--tx), var(--ty)) rotate(260deg) scale(1); opacity: 1; animation-timing-function: ease-out; }
-      52% { transform: translate(calc(var(--tx) + var(--sway)), calc(var(--ty) + 12vh)) rotate(480deg) rotateY(180deg) scale(0.96); opacity: 0.9; }
-      78% { transform: translate(calc(var(--tx) - var(--sway)), calc(var(--ty) + 25vh)) rotate(700deg) rotateY(360deg) scale(0.9); opacity: 0.45; }
+      0% { transform: translate(0, 0) rotate(0deg) scale(0.6); opacity: 1; animation-timing-function: cubic-bezier(0.12, 0.88, 0.32, 1); }
+      18% { transform: translate(var(--tx), var(--ty)) rotate(260deg) scale(1); opacity: 1; animation-timing-function: ease-in-out; }
+      48% { transform: translate(calc(var(--tx) + var(--sway)), calc(var(--ty) + 12vh)) rotate(480deg) rotateY(180deg) scale(0.96); opacity: 0.9; animation-timing-function: ease-in-out; }
+      76% { transform: translate(calc(var(--tx) - var(--sway)), calc(var(--ty) + 25vh)) rotate(700deg) rotateY(360deg) scale(0.9); opacity: 0.45; animation-timing-function: ease-in-out; }
       100% { transform: translate(calc(var(--tx) + var(--sway)), calc(var(--ty) + 38vh)) rotate(920deg) scale(0.85); opacity: 0; }
     }
     .memo-box { background: #fff; border-radius: 12px; padding: 9px 11px; margin-bottom: 8px; border: 1px solid #cbd5e0; }
@@ -89,6 +89,7 @@
     .ver-foot { text-align: center; font-size: 11px; color: #6b8782; font-weight: bold; margin-top: 8px; }
   </style>
 </head>
+
 
 
   <!-- ここから i-5 -->
