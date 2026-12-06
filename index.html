@@ -181,7 +181,8 @@
       </div>
     </div>
   </div>
-<!-- ここから i-7 -->
+
+  <!-- ここから i-7 -->
   <div class="modal" id="admin-modal">
     <div class="modal-body" style="max-width:400px;">
       <h3 style="margin:0 0 10px; text-align:center; color:#285e61;">⚙️ 職員の名前登録</h3>
@@ -227,6 +228,7 @@
   </div>
 
   <script>
+    
     // ここから i-7 (JS開始)
     var SB_URL = "https://" + "krwddlhwqkgggyxdcncn" + ".supabase.co/rest/v1";
     var SB_KEY = "sb_publishable_nfJsyzjRbQ8jeIHgVHwoqg_-B1glb0G";
@@ -240,6 +242,7 @@
     var curYear = new Date().getFullYear(), curMonth = new Date().getMonth() + 1;
     var staffs = [], leaves = [], memos = [], customClosed = {}, holidays = {}, selDate = getTodayStr();
     var ROLE_LABELS = { DIRECTOR: "院長", DH: "社員DH", DA_ASSIST: "社員DA", PART_DH: "パDH", PART_DA: "パDA", DA_RECEPT: "受付DA" };
+  
     // ここから i-8
     fetch("https://" + "holidays-jp.github.io" + "/api/v1/date.json").then(function(r){ return r.json(); }).then(function(d){ holidays = d; renderCal(); }).catch(function(){});
 
@@ -262,6 +265,7 @@
 
     document.getElementById("memo-text").oninput = function(e) { document.getElementById("add-memo").disabled = !e.target.value.trim(); };
     document.getElementById("new-staff").oninput = function(e) { document.getElementById("add-staff").disabled = !e.target.value.trim(); };
+   
     // ここから i-9
     async function loadAll() {
       try {
@@ -287,6 +291,7 @@
       }
     }
     loadAll(); setInterval(loadAll, 8000);
+ 
     // ここから i-10
     var autoConfettiDone = false;
     function launchConfetti() {
@@ -314,7 +319,7 @@
       var area = document.getElementById("bday-area");
       if (!hits.length) { area.innerHTML = ""; return; }
       area.innerHTML = '<div class="bday-banner">' +
-        '<span>🎂 本日は <strong>' + hits.map(function(h){ return escapeHtml(h.name); }).join("さん、") + 'さん</strong> のお誕生日です！おめでとうございます！</span>' +
+        '<span>🎂 本日は' + hits.map(function(h){ return '<strong>' + escapeHtml(h.name) + 'さん</strong>'; }).join("、") + 'の誕生日です！おめでとう！</span>' +
         '<button type="button" class="btn-celebrate" onclick="launchConfetti()">🎉 おめでとう！</button>' +
       '</div>';
       var me = document.getElementById("user-select").value;
@@ -324,17 +329,6 @@
         launchConfetti();
       }
     }
-
-    function buildShiftTimeSelect(id, val, onchangeStr) {
-      var times = [""];
-      for (var m = 8 * 60 + 30; m <= 19 * 60; m += 15) {
-        times.push(String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0"));
-      }
-      return '<select class="owner-select" onchange="' + onchangeStr + '">' +
-        times.map(function(t){ return '<option value="' + t + '"' + (val === t ? " selected" : "") + '>' + (t || "--:--") + '</option>'; }).join("") +
-      '</select>';
-    }
-
     function renderStaff() {
       var uSel = document.getElementById("user-select"), prev = uSel.value || localStorage.getItem("me") || "";
       uSel.innerHTML = staffs.map(function(s){ return '<option value="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + '</option>'; }).join("");
@@ -391,6 +385,8 @@
         '</div>';
       }).join("");
     }
+
+ 
     // ここから i-11
     function getReadersList(m) {
       if (!m || !m.read_by) return [];
@@ -460,6 +456,7 @@
         ? list.map(renderMemoCardHtml).join("")
         : '<div style="text-align:center; font-size:12px; color:#718096; padding:6px;">この日の伝達事項はありません</div>';
     }
+   
     // ここから i-12
     function isClosed(ds, dow) {
       if (customClosed[ds] !== undefined) return customClosed[ds];
@@ -506,6 +503,7 @@
       renderSelectedDayPanel();
       openDay(ds);
     }
+ 
     // ここから i-13
     function renderDayModalLists() {
       var dayMemos = memos.filter(function(m){ return memoMatchesDate(m, selDate); });
@@ -552,7 +550,8 @@
       renderDayModalLists();
       document.getElementById("day-modal").style.display = "flex";
     }
-      // ここから i-14
+     
+    // ここから i-14
     var pendingFileData = "", pendingFileName = "";
     function updateMemoSubmitState() {
       var hasTxt = Boolean(document.getElementById("memo-text").value.trim());
