@@ -50,8 +50,8 @@
     .memo-cnt { font-size: 10px; font-weight: bold; background: #bee3f8; color: #1a365d; padding: 0 4px; border-radius: 6px; }
     .memo-cnt.imp { background: #feb2b2; color: #742a2a; }
 
-    <!-- ここから i-4 -->
-    .lv-tag { font-size: 9.5px; font-weight: bold; line-height: 1.2; padding: 1px 2px; margin-bottom: 1px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+<!-- ここから i-4 -->
+    .lv-tag { font-size: 8.5px; font-weight: bold; line-height: 1.1; padding: 1px 1px; margin-bottom: 1px; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; letter-spacing: -0.3px; }
     .lv-full { background: #fed7d7; color: #742a2a; }
     .lv-am { background: #feebc8; color: #744210; }
     .lv-pm { background: #bee3f8; color: #1a365d; }
@@ -84,8 +84,7 @@
     .memo-box.imp { border: 2px solid #e53e3e; background: #fff5f5; }
     .item-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 8px; border-bottom: 1px solid #cbd5e0; font-size: 13px; }
     .ver-foot { text-align: center; font-size: 11px; color: #6b8782; font-weight: bold; margin-top: 8px; }
-  </style>
-</head>
+
 
   <!-- ここから i-5 -->
 <body>
@@ -296,10 +295,12 @@
       }
     }
     loadAll(); setInterval(loadAll, 8000);
-     // ここから i-10
+  
+                                                                
+    // ここから i-10
     var autoConfettiDone = false;
     function launchConfetti() {
-      var colors = ["#f56565", "#ed8936", "#ecc94b", "#48bb78", "#38b2ac", "#4299e1", "#ed64a6", "#9f7aea"];
+      var colors = ["#f56565","#ed8936","#ecc94b","#48bb78","#38b2ac","#4299e1","#ed64a6","#9f7aea"];
       for (var i = 0; i < 85; i++) {
         (function() {
           var el = document.createElement("div");
@@ -311,7 +312,9 @@
           el.style.animationDuration = (2.4 + Math.random() * 2.0) + "s";
           el.style.animationDelay = (Math.random() * 0.6) + "s";
           document.body.appendChild(el);
-          setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 5200);
+          setTimeout(function() {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 5200);
         })();
       }
     }
@@ -319,11 +322,14 @@
     function checkBday() {
       var todayStr = getTodayStr();
       var mmdd = todayStr.slice(5);
-      var hits = staffs.filter(function(s){ return s.birthday && s.birthday.slice(5) === mmdd; });
+      var hits = staffs.filter(function(s){
+        return s.birthday && s.birthday.slice(5) === mmdd;
+      });
       var area = document.getElementById("bday-area");
       if (!hits.length) { area.innerHTML = ""; return; }
+      var namesTxt = hits.map(function(h){ return escapeHtml(h.name); }).join("さん、");
       area.innerHTML = '<div class="bday-banner">' +
-        '<span>🎂 本日は' + hits.map(function(h){ return '<strong>' + escapeHtml(h.name) + 'さん</strong>'; }).join("、") + 'の誕生日です！おめでとう！</span>' +
+        '<span>🎂 今日は<strong>' + namesTxt + 'さん</strong>の誕生日です！おめでとう！</span>' +
         '<button type="button" class="btn-celebrate" onclick="launchConfetti()">🎉 おめでとう！</button>' +
       '</div>';
       var me = document.getElementById("user-select").value;
@@ -332,72 +338,6 @@
         autoConfettiDone = true;
         launchConfetti();
       }
-    }
-
-    function buildShiftTimeSelect(id, val, onchangeStr) {
-      var times = [""];
-      for (var m = 8 * 60 + 30; m <= 19 * 60; m += 15) {
-        times.push(String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0"));
-      }
-      return '<select class="owner-select" onchange="' + onchangeStr + '">' +
-        times.map(function(t){ return '<option value="' + t + '"' + (val === t ? " selected" : "") + '>' + (t || "--:--") + '</option>'; }).join("") +
-      '</select>';
-    }
-    function renderStaff() {
-      var uSel = document.getElementById("user-select"), prev = uSel.value || localStorage.getItem("me") || "";
-      uSel.innerHTML = staffs.map(function(s){ return '<option value="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + '</option>'; }).join("");
-      if (prev) uSel.value = prev;
-      uSel.onchange = function() {
-        localStorage.setItem("me", uSel.value);
-        autoConfettiDone = false;
-        renderSelectedDayPanel();
-        checkBday();
-      };
-
-      var leaveCandidates = staffs.filter(function(s) {
-        if (s.role === "DIRECTOR") return false;
-        if (s.name === "ふくい" || s.name === "福井") return false;
-        return true;
-      });
-      document.getElementById("leave-staff").innerHTML = leaveCandidates.map(function(s){
-        var rTxt = s.role && ROLE_LABELS[s.role] ? " [" + ROLE_LABELS[s.role] + "]" : "";
-        return '<option value="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + rTxt + '</option>';
-      }).join("");
-
-      document.getElementById("owner-staff-list").innerHTML = staffs.map(function(s){
-        var r = s.role || "";
-        var isPart = (r === "PART_DH" || r === "PART_DA");
-        var shiftHtml = isPart
-          ? '<div style="display:flex; align-items:center; gap:6px; margin-top:8px; font-size:11px; color:#38bdf8; font-weight:bold;">' +
-              '<span>SHIFT:</span>' +
-              buildShiftTimeSelect(s.id, s.work_start || "", "updateStaffField(" + s.id + ",'work_start',this.value)") +
-              '<span>〜</span>' +
-              buildShiftTimeSelect(s.id, s.work_end || "", "updateStaffField(" + s.id + ",'work_end',this.value)") +
-            '</div>'
-          : '';
-        return '<div class="owner-card" style="padding:11px 13px; margin-bottom:8px;">' +
-          '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">' +
-            '<strong style="font-size:15px; color:#f8fafc;">' + escapeHtml(s.name) + '</strong>' +
-            '<div style="display:flex; align-items:center; gap:6px;">' +
-              '<select class="owner-select" onchange="updateStaffField(' + s.id + ',\'role\',this.value)">' +
-                '<option value=""' + (r === "" ? " selected" : "") + '>未設定</option>' +
-                '<option value="DIRECTOR"' + (r === "DIRECTOR" ? " selected" : "") + '>院長</option>' +
-                '<option value="DH"' + (r === "DH" ? " selected" : "") + '>社員DH</option>' +
-                '<option value="DA_ASSIST"' + (r === "DA_ASSIST" ? " selected" : "") + '>社員DA</option>' +
-                '<option value="PART_DH"' + (r === "PART_DH" ? " selected" : "") + '>パDH</option>' +
-                '<option value="PART_DA"' + (r === "PART_DA" ? " selected" : "") + '>パDA</option>' +
-                '<option value="DA_RECEPT"' + (r === "DA_RECEPT" ? " selected" : "") + '>受付DA</option>' +
-              '</select>' +
-              '<button type="button" style="background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid #ef4444; border-radius:7px; padding:5px 8px; font-size:11px; font-weight:bold; cursor:pointer;" onclick="delStaff(' + s.id + ')">削除</button>' +
-            '</div>' +
-          '</div>' +
-          '<div style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:11px; color:#94a3b8; font-weight:bold;">' +
-            '<span>BIRTHDAY:</span>' +
-            '<input type="date" class="owner-date" value="' + (s.birthday || "") + '" onchange="updateStaffField(' + s.id + ',\'birthday\',this.value || null)">' +
-          '</div>' +
-          shiftHtml +
-        '</div>';
-      }).join("");
     }
 
  
