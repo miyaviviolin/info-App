@@ -75,10 +75,11 @@
     .bday-banner { background: linear-gradient(135deg, #fff5f7, #fed7e2); border: 2px solid #f687b3; color: #97266d; padding: 10px 12px; border-radius: 14px; text-align: center; font-weight: bold; margin-bottom: 10px; font-size: 13px; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
     .btn-celebrate { background: linear-gradient(135deg, #ed64a6, #d53f8c) !important; color: #fff !important; padding: 5px 12px; border-radius: 10px; font-size: 12px; border: none; cursor: pointer; font-weight: bold; box-shadow: 0 2px 6px rgba(213,63,140,0.35); }
     .btn-celebrate:active { transform: scale(0.95); }
-    .confetti-piece { position: fixed; top: -15px; z-index: 9999; pointer-events: none; border-radius: 2px; animation: confettiFall linear forwards; }
-    @keyframes confettiFall {
-      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    .confetti-piece { position: fixed; bottom: -10px; z-index: 9999; pointer-events: none; border-radius: 2px; animation: confettiPop cubic-bezier(0.15, 0.85, 0.35, 1) forwards; }
+    @keyframes confettiPop {
+      0% { transform: translate(0, 0) rotate(0deg) scale(0.6); opacity: 1; }
+      38% { transform: translate(var(--tx), var(--ty)) rotate(360deg) scale(1); opacity: 1; }
+      100% { transform: translate(calc(var(--tx) * 1.25), 18vh) rotate(820deg) scale(0.9); opacity: 0; }
     }
     .memo-box { background: #fff; border-radius: 12px; padding: 9px 11px; margin-bottom: 8px; border: 1px solid #cbd5e0; }
     .memo-box.imp { border: 2px solid #e53e3e; background: #fff5f5; }
@@ -303,20 +304,25 @@
     var autoConfettiDone = false;
     function launchConfetti() {
       var colors = ["#f56565","#ed8936","#ecc94b","#48bb78","#38b2ac","#4299e1","#ed64a6","#9f7aea"];
-      for (var i = 0; i < 85; i++) {
+      for (var i = 0; i < 90; i++) {
         (function() {
+          var isLeft = (i % 2 === 0);
           var el = document.createElement("div");
           el.className = "confetti-piece";
-          el.style.left = (Math.random() * 100) + "vw";
+          el.style.left = isLeft ? (Math.random() * 8) + "vw" : (92 + Math.random() * 8) + "vw";
+          var tx = isLeft ? (18 + Math.random() * 68) : -(18 + Math.random() * 68);
+          var ty = -(52 + Math.random() * 44);
+          el.style.setProperty("--tx", tx + "vw");
+          el.style.setProperty("--ty", ty + "vh");
           el.style.width = (7 + Math.random() * 7) + "px";
           el.style.height = (9 + Math.random() * 9) + "px";
           el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-          el.style.animationDuration = (2.4 + Math.random() * 2.0) + "s";
-          el.style.animationDelay = (Math.random() * 0.6) + "s";
+          el.style.animationDuration = (2.1 + Math.random() * 1.4) + "s";
+          el.style.animationDelay = (Math.random() * 0.25) + "s";
           document.body.appendChild(el);
           setTimeout(function() {
             if (el.parentNode) el.parentNode.removeChild(el);
-          }, 5200);
+          }, 4200);
         })();
       }
     }
@@ -407,6 +413,7 @@
         '</div>';
       }).join("");
     }
+
 
             
  
