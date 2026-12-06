@@ -20,7 +20,8 @@
       document.getElementById("app-icon").href = c.toDataURL("image/png");
     }, 500);
   </script>
-<!-- ここから i-2 -->
+
+  <!-- ここから i-2 -->
   <style>
     * { box-sizing: border-box; font-family: sans-serif; }
     body { margin: 0; padding: 10px; background: #e6f4f1; color: #2d3748; display: flex; justify-content: center; touch-action: manipulation; }
@@ -33,7 +34,8 @@
     .btn-blue { background: #3182ce !important; color: #fff !important; }
     .btn-danger { background: #feb2b2 !important; color: #742a2a !important; padding: 4px 9px; font-size: 11px; }
     .btn-sm { padding: 5px 9px; font-size: 12px; }
-<!-- ここから i-3 -->
+
+    <!-- ここから i-3 -->
     .card { background: #e6f4f1; border-radius: 16px; padding: 12px; margin-bottom: 12px; box-shadow: inset 3px 3px 6px #c4dad5, inset -3px -3px 6px #ffffff; }
     .today-panel { background: #fff; border-radius: 16px; padding: 12px; margin-bottom: 12px; border: 2px solid #81e6d9; box-shadow: 0 3px 8px rgba(0,0,0,0.05); }
     .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -47,7 +49,8 @@
     .day-num { font-size: 12px; font-weight: bold; }
     .memo-cnt { font-size: 10px; font-weight: bold; background: #bee3f8; color: #1a365d; padding: 0 4px; border-radius: 6px; }
     .memo-cnt.imp { background: #feb2b2; color: #742a2a; }
-<!-- ここから i-4 -->
+
+    <!-- ここから i-4 -->
     .lv-tag { font-size: 9.5px; font-weight: bold; line-height: 1.2; padding: 1px 2px; margin-bottom: 1px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
     .lv-full { background: #fed7d7; color: #742a2a; }
     .lv-am { background: #feebc8; color: #744210; }
@@ -83,7 +86,8 @@
     .ver-foot { text-align: center; font-size: 11px; color: #6b8782; font-weight: bold; margin-top: 8px; }
   </style>
 </head>
-<!-- ここから i-5 -->
+
+  <!-- ここから i-5 -->
 <body>
   <div class="box">
     <div class="head">
@@ -129,7 +133,8 @@
       <button type="button" class="btn btn-sm" id="open-owner" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px;">🔐 管理画面</button>
     </div>
   </div>
-<!-- ここから i-6 -->
+
+  <!-- ここから i-6 -->
   <div class="modal" id="day-modal">
     <div class="modal-body">
       <h3 id="modal-date-title" style="margin:0 0 10px; text-align:center; color:#285e61;"></h3>
@@ -291,8 +296,7 @@
       }
     }
     loadAll(); setInterval(loadAll, 8000);
- 
-    // ここから i-10
+     // ここから i-10
     var autoConfettiDone = false;
     function launchConfetti() {
       var colors = ["#f56565", "#ed8936", "#ecc94b", "#48bb78", "#38b2ac", "#4299e1", "#ed64a6", "#9f7aea"];
@@ -328,6 +332,16 @@
         autoConfettiDone = true;
         launchConfetti();
       }
+    }
+
+    function buildShiftTimeSelect(id, val, onchangeStr) {
+      var times = [""];
+      for (var m = 8 * 60 + 30; m <= 19 * 60; m += 15) {
+        times.push(String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0"));
+      }
+      return '<select class="owner-select" onchange="' + onchangeStr + '">' +
+        times.map(function(t){ return '<option value="' + t + '"' + (val === t ? " selected" : "") + '>' + (t || "--:--") + '</option>'; }).join("") +
+      '</select>';
     }
     function renderStaff() {
       var uSel = document.getElementById("user-select"), prev = uSel.value || localStorage.getItem("me") || "";
