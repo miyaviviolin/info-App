@@ -339,7 +339,74 @@
         launchConfetti();
       }
     }
+    function buildShiftTimeSelect(id, val, onchangeStr) {
+      var times = [""];
+      for (var m = 8 * 60 + 30; m <= 19 * 60; m += 15) {
+        times.push(String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0"));
+      }
+      return '<select class="owner-select" onchange="' + onchangeStr + '">' +
+        times.map(function(t){ return '<option value="' + t + '"' + (val === t ? " selected" : "") + '>' + (t || "--:--") + '</option>'; }).join("") +
+      '</select>';
+    }
 
+    function renderStaff() {
+      var uSel = document.getElementById("user-select"), prev = uSel.value || localStorage.getItem("me") || "";
+      uSel.innerHTML = staffs.map(function(s){ return '<option value="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + '</option>'; }).join("");
+      if (prev) uSel.value = prev;
+      uSel.onchange = function() {
+        localStorage.setItem("me", uSel.value);
+        autoConfettiDone = false;
+        renderSelectedDayPanel();
+        checkBday();
+      };
+
+      var leaveCandidates = staffs.filter(function(s) {
+        if (s.role === "DIRECTOR") return false;
+        if (s.name === "ふくい" || s.name === "福井") return false;
+        return true;
+      });
+      document.getElementById("leave-staff").innerHTML = leaveCandidates.map(function(s){
+        var rTxt = s.role && ROLE_LABELS[s.role] ? " [" + ROLE_LABELS[s.role] + "]" : "";
+        return '<option value="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + rTxt + '</option>';
+      }).join("");
+
+      document.getElementById("owner-staff-list").innerHTML = staffs.map(function(s){
+        var r = s.role || "";
+        var isPart = (r === "PART_DH" || r === "PART_DA");
+        var shiftHtml = isPart
+          ? '<div style="display:flex; align-items:center; gap:6px; margin-top:8px; font-size:11px; color:#38bdf8; font-weight:bold;">' +
+              '<span>SHIFT:</span>' +
+              buildShiftTimeSelect(s.id, s.work_start || "", "updateStaffField(" + s.id + ",'work_start',this.value)") +
+              '<span>〜</span>' +
+              buildShiftTimeSelect(s.id, s.work_end || "", "updateStaffField(" + s.id + ",'work_end',this.value)") +
+            '</div>'
+          : '';
+        return '<div class="owner-card" style="padding:11px 13px; margin-bottom:8px;">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">' +
+            '<strong style="font-size:15px; color:#f8fafc;">' + escapeHtml(s.name) + '</strong>' +
+            '<div style="display:flex; align-items:center; gap:6px;">' +
+              '<select class="owner-select" onchange="updateStaffField(' + s.id + ',\'role\',this.value)">' +
+                '<option value=""' + (r === "" ? " selected" : "") + '>未設定</option>' +
+                '<option value="DIRECTOR"' + (r === "DIRECTOR" ? " selected" : "") + '>院長</option>' +
+                '<option value="DH"' + (r === "DH" ? " selected" : "") + '>社員DH</option>' +
+                '<option value="DA_ASSIST"' + (r === "DA_ASSIST" ? " selected" : "") + '>社員DA</option>' +
+                '<option value="PART_DH"' + (r === "PART_DH" ? " selected" : "") + '>パDH</option>' +
+                '<option value="PART_DA"' + (r === "PART_DA" ? " selected" : "") + '>パDA</option>' +
+                '<option value="DA_RECEPT"' + (r === "DA_RECEPT" ? " selected" : "") + '>受付DA</option>' +
+              '</select>' +
+              '<button type="button" style="background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid #ef4444; border-radius:7px; padding:5px 8px; font-size:11px; font-weight:bold; cursor:pointer;" onclick="delStaff(' + s.id + ')">削除</button>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:11px; color:#94a3b8; font-weight:bold;">' +
+            '<span>BIRTHDAY:</span>' +
+            '<input type="date" class="owner-date" value="' + (s.birthday || "") + '" onchange="updateStaffField(' + s.id + ',\'birthday\',this.value || null)">' +
+          '</div>' +
+          shiftHtml +
+        '</div>';
+      }).join("");
+    }
+
+            
  
     // ここから i-11
     function getReadersList(m) {
