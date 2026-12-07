@@ -195,10 +195,17 @@
   <!-- ここから i-7 -->
   <div class="modal" id="admin-modal">
     <div class="modal-body" style="max-width:400px;">
-      <h3 style="margin:0 0 10px; text-align:center; color:#285e61;">⚙️ 職員の名前登録</h3>
+      <h3 style="margin:0 0 10px; text-align:center; color:#285e61;">⚙️ 職員の名前登録・変更</h3>
       <div class="modal-scroll">
         <div class="card">
-          <div style="font-size:13px; font-weight:bold; margin-bottom:6px;">ご自身の氏名を入力して登録してください</div>
+          <div style="font-size:13px; font-weight:bold; margin-bottom:6px;">✏️ 表示中のご自身の名前を変更</div>
+          <div style="font-size:11px; color:#4a5568; margin-bottom:6px;">現在選択中：<strong id="edit-me-current" style="color:#2b6cb0;"></strong></div>
+          <input type="text" id="edit-me-name" placeholder="新しい氏名を入力">
+          <button class="btn btn-blue" id="update-me-btn" disabled style="width:100%;">この名前に変更する</button>
+        </div>
+
+        <div class="card">
+          <div style="font-size:13px; font-weight:bold; margin-bottom:6px;">➕ 新しい職員を登録</div>
           <input type="text" id="new-staff" placeholder="氏名（例：山田 / 寺田）">
           <button class="btn btn-primary" id="add-staff" disabled style="width:100%;">職員を追加する</button>
         </div>
@@ -238,6 +245,7 @@
   </div>
 
   <script>
+
     
     // ここから i-7 (JS開始)
     var SB_URL = "https://" + "krwddlhwqkgggyxdcncn" + ".supabase.co/rest/v1";
@@ -586,7 +594,7 @@
       document.getElementById("day-modal").style.display = "flex";
     }
      
-    // ここから i-14
+        // ここから i-14
     var pendingFileData = "", pendingFileName = "";
     function updateMemoSubmitState() {
       var hasTxt = Boolean(document.getElementById("memo-text").value.trim());
@@ -662,24 +670,21 @@
       renderSelectedDayPanel();
     };
     document.getElementById("close-day").onclick = function() { document.getElementById("day-modal").style.display="none"; };
-    document.getElementById("open-admin").onclick = function() { document.getElementById("admin-modal").style.display="flex"; };
+    document.getElementById("open-admin").onclick = function() {
+      var me = document.getElementById("user-select").value || "";
+      document.getElementById("edit-me-current").innerText = me || "未選択";
+      document.getElementById("edit-me-name").value = me;
+      document.getElementById("update-me-btn").disabled = true;
+      document.getElementById("admin-modal").style.display = "flex";
+    };
     document.getElementById("close-admin").onclick = function() { document.getElementById("admin-modal").style.display="none"; };
-    document.getElementById("open-owner").onclick = function() {
-      document.getElementById("owner-modal").style.display = "flex";
-      if (ownerUnlocked) {
-        document.getElementById("owner-login-box").style.display = "none";
-        document.getElementById("owner-panel-box").style.display = "block";
-        renderStaff();
-      } else {
-        document.getElementById("owner-id").value = "";
-        document.getElementById("owner-pin").value = "";
-        document.getElementById("owner-login-box").style.display = "block";
-        document.getElementById("owner-panel-box").style.display = "none";
-        setTimeout(function(){ document.getElementById("owner-id").focus(); }, 50);
-      }
+    document.getElementById("edit-me-name").oninput = function(e) {
+      var me = document.getElementById("user-select").value || "";
+      var v = e.target.value.trim();
+      document.getElementById("update-me-btn").disabled = (!me || !v || v === me);
     };
 
-    document.getElementById("save-leave").onclick = async function() {
+        document.getElementById("save-leave").onclick = async function() {
       var name = document.getElementById("leave-staff").value, type = document.getElementById("leave-type").value;
       if (!name) return alert("職員を先に登録してください");
       var res = await api("/leaves", { method: "POST", body: JSON.stringify({ date: selDate, name: name, type: type }) });
@@ -687,6 +692,26 @@
       await loadAll();
     };
     async function delLeave(id) { await api("/leaves?id=eq." + id, { method: "DELETE" }); await loadAll(); }
+
+    document.getElementById("update-me-btn").onclick = async function() {
+      var oldName = document.getElementById("user-select").value || "";
+      var newName = document.getElementById("edit-me-name").value.trim();
+      if (!oldName || !newName || oldName === newName) return;
+      if (staffs.some(function(s){ return s.name === newName; })) {
+        return alert("同じ名前の職員がすでに登録されています");
+      }
+      var target = staffs.find(function(s){ return s.name === oldName; });
+      if (!target) return;
+      var res = await api("/staff?id=eq." + target.id, { method: "PATCH", body: JSON.stringify({ name: newName }) });
+      if (!res.ok) return alert("名前変更エラー: " + await res.text());
+      await api("/leaves?name=eq." + encodeURIComponent(oldName), { method: "PATCH", body: JSON.stringify({ name: newName }) });
+      localStorage.setItem("me", newName);
+      document.getElementById("user-select").value = newName;
+      document.getElementById("edit-me-current").innerText = newName;
+      document.getElementById("update-me-btn").disabled = true;
+      await loadAll();
+      alert("表示名を「" + newName + "」に変更しました！");
+    };
 
     document.getElementById("add-staff").onclick = async function() {
       var name = document.getElementById("new-staff").value.trim();
