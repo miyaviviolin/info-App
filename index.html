@@ -594,7 +594,7 @@
       document.getElementById("day-modal").style.display = "flex";
     }
      
-        // ここから i-14
+         // ここから i-14
     var pendingFileData = "", pendingFileName = "";
     function updateMemoSubmitState() {
       var hasTxt = Boolean(document.getElementById("memo-text").value.trim());
@@ -646,6 +646,25 @@
       reader.readAsDataURL(f);
     }
 
+    var openOwnerBtn = document.getElementById("open-owner");
+    if (openOwnerBtn) {
+      openOwnerBtn.style.whiteSpace = "nowrap";
+      openOwnerBtn.onclick = function() {
+        if (ownerUnlocked) {
+          document.getElementById("owner-login-box").style.display = "none";
+          document.getElementById("owner-panel-box").style.display = "block";
+          renderStaff();
+        } else {
+          document.getElementById("owner-id").value = "";
+          document.getElementById("owner-pin").value = "";
+          document.getElementById("owner-login-box").style.display = "block";
+          document.getElementById("owner-panel-box").style.display = "none";
+        }
+        document.getElementById("owner-modal").style.display = "flex";
+        if (!ownerUnlocked) setTimeout(function(){ document.getElementById("owner-id").focus(); }, 50);
+      };
+    }
+
     function loginOwner() {
       var idVal = document.getElementById("owner-id").value.trim();
       var pinVal = document.getElementById("owner-pin").value.trim();
@@ -684,7 +703,7 @@
       document.getElementById("update-me-btn").disabled = (!me || !v || v === me);
     };
 
-        document.getElementById("save-leave").onclick = async function() {
+    document.getElementById("save-leave").onclick = async function() {
       var name = document.getElementById("leave-staff").value, type = document.getElementById("leave-type").value;
       if (!name) return alert("職員を先に登録してください");
       var res = await api("/leaves", { method: "POST", body: JSON.stringify({ date: selDate, name: name, type: type }) });
