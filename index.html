@@ -10,12 +10,12 @@
     setTimeout(function(){
       var c = document.createElement("canvas"); c.width = c.height = 512;
       var x = c.getContext("2d");
-      var g = x.createLinearGradient(0, 0, 512, 512);
-      g.addColorStop(0, "#38b2ac"); g.addColorStop(1, "#2b6cb0");
+      var g = x.createLinearGradient(0, 0, 0, 512);
+      g.addColorStop(0, "#74ebd5"); g.addColorStop(0.5, "#b8c6db"); g.addColorStop(1, "#ff9a9e");
       x.fillStyle = g; x.fillRect(0, 0, 512, 512);
       x.fillStyle = "#ffffff"; x.font = "900 185px sans-serif";
       x.textAlign = "center"; x.textBaseline = "middle";
-      x.shadowColor = "rgba(10,40,80,0.35)"; x.shadowBlur = 18; x.shadowOffsetY = 8;
+      x.shadowColor = "rgba(80,20,60,0.28)"; x.shadowBlur = 18; x.shadowOffsetY = 8;
       x.fillText("291", 256, 268);
       document.getElementById("app-icon").href = c.toDataURL("image/png");
     }, 500);
