@@ -168,10 +168,11 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:8px;">
       <div style="width:80px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.2.3.3　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.2.3.4　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" id="open-owner" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px;">🔐 管理画面</button>
     </div>
   </div>
+
 
   <!-- ここから i-6 -->
   <div class="modal" id="day-modal">
@@ -278,6 +279,17 @@
     </div>
   </div>
 
+    <div class="modal" id="attach-viewer-modal" style="padding:0; z-index:300; background:rgba(15,23,42,0.94);">
+    <div style="width:100vw; height:100dvh; display:flex; flex-direction:column; background:#1a202c;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 14px; background:#0f172a; border-bottom:1px solid #334155; flex-shrink:0;">
+        <button type="button" class="btn" onclick="closeAttachmentViewer()" style="background:#e53e3e; color:#fff; font-size:14px; padding:8px 14px; box-shadow:none; white-space:nowrap;">✕ 閉じる（戻る）</button>
+        <div id="attach-viewer-title" style="color:#f8fafc; font-size:13px; font-weight:bold; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; text-align:center;"></div>
+        <a id="attach-viewer-ext" href="#" target="_blank" rel="noopener" style="background:#3182ce; color:#fff; font-size:12px; font-weight:bold; padding:8px 11px; border-radius:10px; text-decoration:none; white-space:nowrap;">↗ 別画面</a>
+      </div>
+      <div id="attach-viewer-body" style="flex:1; width:100%; overflow:auto; -webkit-overflow-scrolling:touch; display:flex; justify-content:center; align-items:flex-start; background:#1e293b;"></div>
+    </div>
+  </div>
+
   <script>
 
     
@@ -294,6 +306,7 @@
     var curYear = new Date().getFullYear(), curMonth = new Date().getMonth() + 1;
     var staffs = [], leaves = [], memos = [], customClosed = {}, holidays = {}, selDate = getTodayStr();
     var ROLE_LABELS = { DIRECTOR: "院長", DH: "社員DH", DA_ASSIST: "社員DA", PART_DH: "パDH", PART_DA: "パDA", DA_RECEPT: "受付DA" };
+
   
     // ここから i-8
     fetch("https://" + "holidays-jp.github.io" + "/api/v1/date.json").then(function(r){ return r.json(); }).then(function(d){ holidays = d; renderCal(); }).catch(function(){});
@@ -479,19 +492,72 @@
       return ds === getTodayStr();
     }
 
+    var currentAttachBlobUrl = "";
+
+    function dataUrlToBlobUrl(dataUrl, fallbackMime) {
+      try {
+        var parts = dataUrl.split(",");
+        var mimeMatch = parts[0].match(/:(.*?);/);
+        var mime = mimeMatch ? mimeMatch[1] : (fallbackMime || "application/pdf");
+        var bin = atob(parts[1]);
+        var len = bin.length;
+        var arr = new Uint8Array(len);
+        for (var i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+        var blob = new Blob([arr], { type: mime });
+        return URL.createObjectURL(blob);
+      } catch (e) {
+        return dataUrl;
+      }
+    }
+
+    function closeAttachmentViewer() {
+      var modal = document.getElementById("attach-viewer-modal");
+      var body = document.getElementById("attach-viewer-body");
+      if (modal) modal.style.display = "none";
+      if (body) body.innerHTML = "";
+      if (currentAttachBlobUrl) {
+        try { URL.revokeObjectURL(currentAttachBlobUrl); } catch (e) {}
+        currentAttachBlobUrl = "";
+      }
+    }
+
     function openAttachment(idx) {
       var m = memos[idx];
       if (!m) return;
       var src = m.file_data || m.file_url || m.attachment || m.image_url || m.pdf_url || "";
       if (!src) return;
-      var w = window.open("", "_blank");
-      if (!w) { alert("ポップアップがブロックされました。ブラウザの設定で許可してください。"); return; }
-      if (src.indexOf("data:application/pdf") === 0 || src.toLowerCase().indexOf(".pdf") !== -1) {
-        w.document.write('<iframe src="' + src + '" style="width:100%;height:100vh;border:none;"></iframe>');
-      } else {
-        w.document.write('<html><body style="margin:0;background:#111;display:flex;justify-content:center;align-items:center;min-height:100vh;"><img src="' + src + '" style="max-width:100%;max-height:100vh;"></body></html>');
+      var fName = m.file_name || "添付ファイル";
+      var isPdf = (src.indexOf("data:application/pdf") === 0 || fName.toLowerCase().indexOf(".pdf") !== -1 || src.toLowerCase().indexOf(".pdf") !== -1);
+
+      if (currentAttachBlobUrl) {
+        try { URL.revokeObjectURL(currentAttachBlobUrl); } catch (e) {}
+        currentAttachBlobUrl = "";
       }
-      w.document.close();
+      var viewUrl = src;
+      if (src.indexOf("data:") === 0) {
+        viewUrl = dataUrlToBlobUrl(src, isPdf ? "application/pdf" : "image/jpeg");
+        if (viewUrl !== src) currentAttachBlobUrl = viewUrl;
+      }
+
+      var modal = document.getElementById("attach-viewer-modal");
+      var titleEl = document.getElementById("attach-viewer-title");
+      var extEl = document.getElementById("attach-viewer-ext");
+      var bodyEl = document.getElementById("attach-viewer-body");
+      if (!modal || !bodyEl) return;
+
+      if (titleEl) titleEl.innerText = fName;
+      if (extEl) extEl.href = viewUrl;
+
+      if (isPdf) {
+        bodyEl.innerHTML =
+          '<object data="' + viewUrl + '#view=FitH" type="application/pdf" style="width:100%; height:100%; min-height:calc(100dvh - 54px); border:none; background:#fff;">' +
+            '<embed src="' + viewUrl + '#view=FitH" type="application/pdf" style="width:100%; height:100%; min-height:calc(100dvh - 54px); border:none;">' +
+          '</object>';
+      } else {
+        bodyEl.innerHTML =
+          '<img src="' + viewUrl + '" style="width:100%; max-width:1000px; height:auto; display:block; margin:auto;">';
+      }
+      modal.style.display = "flex";
     }
 
     function renderMemoCardHtml(m) {
@@ -536,7 +602,8 @@
         ? list.map(renderMemoCardHtml).join("")
         : '<div style="text-align:center; font-size:12px; color:#718096; padding:6px;">この日の伝達事項はありません</div>';
     }
-    function printSelectedDayMemos() {
+
+        function printSelectedDayMemos() {
       var list = memos.filter(function(m){ return memoMatchesDate(m, selDate); });
       if (!list.length) {
         alert("選択中の日には印刷する伝達事項がありません。");
@@ -646,6 +713,7 @@
           '</div>';
         }).join("");
     }
+
 
     // ここから i-12
     function isClosed(ds, dow) {
