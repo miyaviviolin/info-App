@@ -62,6 +62,16 @@
     .modal-footer { display: flex; gap: 8px; padding-top: 12px; margin-top: 10px; border-top: 1px solid #cbd5e0; flex-shrink: 0; }
     input[type="text"], input[type="password"], input[type="date"], textarea, select { width: 100%; padding: 10px 12px; border: none; border-radius: 12px; background: #e6f4f1; box-shadow: inset 3px 3px 6px #c4dad5, inset -3px -3px 6px #ffffff; font-size: 14px; margin-bottom: 10px; color: #2d3748; font-family: inherit; }
 
+    /* 伝達検索バー */
+    .search-panel { background: #ffffff; border-radius: 16px; padding: 10px 12px; margin-bottom: 12px; border: 1.5px solid #90cdf4; box-shadow: 0 2px 6px rgba(43,108,176,0.06); }
+    .search-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .search-row input { flex: 1; min-width: 170px; margin: 0 !important; padding: 8px 11px !important; background: #f7fafc !important; border: 1px solid #cbd5e0 !important; box-shadow: none !important; font-size: 13px !important; }
+    .btn-mode-toggle { background: #ebf8ff !important; color: #1a365d !important; border: 1.5px solid #3182ce !important; padding: 7px 10px !important; font-size: 12px !important; border-radius: 10px !important; white-space: nowrap; }
+    .btn-mode-toggle.or-mode { background: #fffaf0 !important; color: #9c4221 !important; border-color: #dd6b20 !important; }
+    .search-res-item { background: #f8fafc; border: 1px solid #cbd5e0; border-radius: 10px; padding: 8px 10px; margin-top: 6px; cursor: pointer; transition: background 0.12s; }
+    .search-res-item:hover { background: #ebf8ff; border-color: #3182ce; }
+    .search-res-item.imp { background: #fff5f5; border-color: #feb2b2; }
+
     /* 院長専用クールモード */
     .owner-theme { background: linear-gradient(145deg, #0f172a, #1e293b) !important; color: #f1f5f9 !important; border: 1px solid #334155; }
     .owner-theme .modal-footer { border-top-color: #334155; }
@@ -88,8 +98,19 @@
     .memo-box.imp { border: 2px solid #e53e3e; background: #fff5f5; }
     .item-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 8px; border-bottom: 1px solid #cbd5e0; font-size: 13px; }
     .ver-foot { text-align: center; font-size: 11px; color: #6b8782; font-weight: bold; margin-top: 8px; }
+
+    @media print {
+      body { background: #fff !important; padding: 0 !important; display: block !important; }
+      .box { box-shadow: none !important; background: #fff !important; max-width: 100% !important; padding: 0 !important; border-radius: 0 !important; }
+      .head, #bday-area, #status, .search-panel, .card, .no-print, .ver-foot, #open-owner, .btn { display: none !important; }
+      .today-panel { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+      #sel-date-heading { font-size: 18px !important; border-bottom: 2px solid #2d3748; padding-bottom: 6px; margin-bottom: 12px; display: block; width: 100%; }
+      .memo-box { border: 1.5px solid #4a5568 !important; break-inside: avoid; page-break-inside: avoid; margin-bottom: 10px !important; }
+      .memo-box.imp { border: 2.5px solid #c53030 !important; }
+    }
   </style>
 </head>
+
 
 
 
@@ -111,9 +132,21 @@
     <div class="today-panel">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
         <strong id="sel-date-heading" style="font-size:15px; color:#285e61;"></strong>
-        <button class="btn btn-primary btn-sm" onclick="openDay(selDate)">＋ この日に伝達・年休を登録</button>
+        <div class="no-print" style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn btn-sm" style="background:#edf2f7; border:1px solid #cbd5e0;" onclick="printSelectedDayMemos()">🖨 印刷</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openDay(selDate)">＋ この日に伝達・年休を登録</button>
+        </div>
       </div>
       <div id="sel-day-memos"></div>
+    </div>
+
+    <div class="search-panel no-print">
+      <div class="search-row">
+        <input type="text" id="memo-search-input" placeholder="🔍 過去の伝達を検索（スペース区切りで複数語OK）" oninput="renderMemoSearchResults()">
+        <button type="button" class="btn btn-mode-toggle" id="memo-search-mode-btn" onclick="toggleMemoSearchMode()">AND検索（すべて含む）</button>
+        <button type="button" class="btn btn-sm" id="memo-search-clear-btn" style="display:none; background:#edf2f7;" onclick="clearMemoSearch()">クリア</button>
+      </div>
+      <div id="memo-search-results"></div>
     </div>
 
     <div class="card">
@@ -135,7 +168,7 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:8px;">
       <div style="width:80px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.2.3.2　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.2.3.3　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" id="open-owner" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px;">🔐 管理画面</button>
     </div>
   </div>
@@ -303,6 +336,9 @@
         if (r4.ok) (await r4.json()).forEach(function(x){ customClosed[x.date] = x.is_closed; });
 
         renderStaff(); renderCal(); renderSelectedDayPanel(); checkBday();
+        if (typeof renderMemoSearchResults === "function" && document.getElementById("memo-search-input") && document.getElementById("memo-search-input").value.trim()) {
+          renderMemoSearchResults();
+        }
         if (document.getElementById("day-modal").style.display === "flex") renderDayModalLists();
         document.getElementById("status").innerText = "";
       } catch (e) {
@@ -310,7 +346,7 @@
       }
     }
     loadAll(); setInterval(loadAll, 8000);
-  
+
                                                                 
     // ここから i-10
     var autoConfettiDone = false;
@@ -483,7 +519,7 @@
         attachHtml +
         '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
           '<span style="font-size:11px; color:#4a5568;">既読: ' + (readers.map(escapeHtml).join(", ") || "なし") + '</span>' +
-          '<div style="display:flex; gap:6px;">' +
+          '<div class="no-print" style="display:flex; gap:6px;">' +
             (isRead ? '<span style="font-size:12px; color:#319795; font-weight:bold;">✅ 既読済</span>' : '<button class="btn btn-primary btn-sm" onclick="markRead(' + m.id + ')">既読にする</button>') +
             '<button class="btn btn-danger" onclick="delMemo(' + m.id + ')">削除</button>' +
           '</div></div></div>';
@@ -500,7 +536,117 @@
         ? list.map(renderMemoCardHtml).join("")
         : '<div style="text-align:center; font-size:12px; color:#718096; padding:6px;">この日の伝達事項はありません</div>';
     }
-   
+    function printSelectedDayMemos() {
+      var list = memos.filter(function(m){ return memoMatchesDate(m, selDate); });
+      if (!list.length) {
+        alert("選択中の日には印刷する伝達事項がありません。");
+        return;
+      }
+      window.print();
+    }
+
+    var memoSearchMode = "AND";
+
+    function normalizeSearchStr(s) {
+      return String(s || "").replace(/[Ａ-Ｚａ-ｚ０-９]/g, function(c) {
+        return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
+      }).toLowerCase();
+    }
+
+    function toggleMemoSearchMode() {
+      memoSearchMode = (memoSearchMode === "AND") ? "OR" : "AND";
+      var btn = document.getElementById("memo-search-mode-btn");
+      if (btn) {
+        btn.innerText = (memoSearchMode === "AND") ? "AND検索（すべて含む）" : "OR検索（いずれか含む）";
+        btn.classList.toggle("or-mode", memoSearchMode === "OR");
+      }
+      renderMemoSearchResults();
+    }
+
+    function clearMemoSearch() {
+      var inp = document.getElementById("memo-search-input");
+      if (inp) inp.value = "";
+      renderMemoSearchResults();
+    }
+
+    function jumpToMemoDate(ds) {
+      if (!ds) return;
+      var p = ds.split("-").map(Number);
+      curYear = p[0];
+      curMonth = p[1];
+      selDate = ds;
+      renderCal();
+      renderSelectedDayPanel();
+      var panel = document.querySelector(".today-panel");
+      if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderMemoSearchResults() {
+      var inp = document.getElementById("memo-search-input");
+      var resBox = document.getElementById("memo-search-results");
+      var clrBtn = document.getElementById("memo-search-clear-btn");
+      if (!inp || !resBox) return;
+
+      var raw = inp.value.trim();
+      if (clrBtn) clrBtn.style.display = raw ? "inline-block" : "none";
+      if (!raw) {
+        resBox.innerHTML = "";
+        return;
+      }
+
+      var terms = raw.split(/[\s　]+/).map(normalizeSearchStr).filter(Boolean);
+      if (!terms.length) {
+        resBox.innerHTML = "";
+        return;
+      }
+
+      var hits = memos.filter(function(m) {
+        var target = normalizeSearchStr(
+          (m.content || m.text || m.body || m.message || "") + " " +
+          (m.author || m.sender || m.user_name || "") + " " +
+          (m.file_name || "") + " " +
+          (m.date || "")
+        );
+        if (memoSearchMode === "AND") {
+          return terms.every(function(t){ return target.indexOf(t) !== -1; });
+        } else {
+          return terms.some(function(t){ return target.indexOf(t) !== -1; });
+        }
+      });
+
+      hits.sort(function(a, b) {
+        var da = a.date || "0000-00-00";
+        var db = b.date || "0000-00-00";
+        if (da !== db) return db.localeCompare(da);
+        return (b.id || 0) - (a.id || 0);
+      });
+
+      if (!hits.length) {
+        resBox.innerHTML = '<div style="font-size:12px; color:#718096; text-align:center; padding:8px 0;">該当する伝達事項は見つかりませんでした</div>';
+        return;
+      }
+
+      var dows = ["日","月","火","水","木","金","土"];
+      var maxShow = hits.slice(0, 30);
+      resBox.innerHTML =
+        '<div style="font-size:11px; font-weight:bold; color:#2b6cb0; margin-top:7px;">検索結果：' + hits.length + '件' + (hits.length > 30 ? '（最新30件を表示）' : '') + '（タップでその日へ移動）</div>' +
+        maxShow.map(function(m) {
+          var ds = m.date || getTodayStr();
+          var p = ds.split("-").map(Number);
+          var dow = dows[new Date(p[0], p[1]-1, p[2]).getDay()];
+          var bodyTxt = m.content || m.text || m.body || m.message || "(添付ファイルのみ)";
+          var authorTxt = m.author || m.sender || m.user_name || "スタッフ";
+          var cls = "search-res-item" + (m.is_important ? " imp" : "");
+          return '<div class="' + cls + '" onclick="jumpToMemoDate(\'' + ds + '\')">' +
+            '<div style="display:flex; justify-content:space-between; font-size:11px; font-weight:bold; color:#285e61; margin-bottom:2px;">' +
+              '<span>📅 ' + ds.replace(/-/g, "/") + ' (' + dow + ')</span>' +
+              '<span style="color:#718096;">投稿: ' + escapeHtml(authorTxt) + '</span>' +
+            '</div>' +
+            '<div style="font-size:13px; font-weight:bold; white-space:pre-wrap;">' + (m.is_important ? "⚠️ " : "") + escapeHtml(bodyTxt) + '</div>' +
+          '</div>';
+        }).join("");
+    }
+
     // ここから i-12
     function isClosed(ds, dow) {
       if (customClosed[ds] !== undefined) return customClosed[ds];
