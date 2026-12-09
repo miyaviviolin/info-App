@@ -34,6 +34,9 @@
     .btn-blue { background: #3182ce !important; color: #fff !important; }
     .btn-danger { background: #feb2b2 !important; color: #742a2a !important; padding: 4px 9px; font-size: 11px; }
     .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .auth-overlay { position: fixed; inset: 0; background: rgba(45, 55, 72, 0.72); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9999; }
+    .auth-box { width: 100%; max-width: 380px; background: #e6f4f1; border-radius: 22px; padding: 22px; box-shadow: 0 16px 36px rgba(0,0,0,0.3); text-align: center; }
+
 
     <!-- ここから i-3 -->
     .card { background: #e6f4f1; border-radius: 16px; padding: 12px; margin-bottom: 12px; box-shadow: inset 3px 3px 6px #c4dad5, inset -3px -3px 6px #ffffff; }
@@ -167,11 +170,12 @@
       </div>
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:8px;">
-      <div style="width:80px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.2.3.4　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px;">🔑 再認証</button>
+      <div class="ver-foot" style="margin:0;">Ver.2.3.5　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" id="open-owner" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px;">🔐 管理画面</button>
     </div>
   </div>
+
 
 
   <!-- ここから i-6 -->
@@ -279,7 +283,7 @@
     </div>
   </div>
 
-    <div class="modal" id="attach-viewer-modal" style="padding:0; z-index:300; background:rgba(15,23,42,0.94);">
+      <div class="modal" id="attach-viewer-modal" style="padding:0; z-index:300; background:rgba(15,23,42,0.94);">
     <div style="width:100vw; height:100dvh; display:flex; flex-direction:column; background:#1a202c;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 14px; background:#0f172a; border-bottom:1px solid #334155; flex-shrink:0;">
         <button type="button" class="btn" onclick="closeAttachmentViewer()" style="background:#e53e3e; color:#fff; font-size:14px; padding:8px 14px; box-shadow:none; white-space:nowrap;">✕ 閉じる（戻る）</button>
@@ -290,15 +294,47 @@
     </div>
   </div>
 
-  <script>
+  <div class="auth-overlay" id="clinic-auth-modal">
+    <div class="auth-box">
+      <h3 style="margin:0 0 8px; color:#285e61;">🔒 クリニック専用認証</h3>
+      <p style="font-size:12px; color:#2d3748; margin:0 0 12px;">初回のみ医院パスコードを入力してください</p>
+      <input type="password" id="clinic-pass-input" placeholder="パスコードを入力" onkeydown="if(event.key==='Enter')saveClinicPass()" style="margin-bottom:12px; text-align:center;">
+      <button type="button" class="btn btn-primary" onclick="saveClinicPass()" style="width:100%; padding:11px;">認証して開く</button>
+    </div>
+  </div>
 
-    
+  <script>
     // ここから i-7 (JS開始)
     var SB_URL = "https://" + "krwddlhwqkgggyxdcncn" + ".supabase.co/rest/v1";
     var SB_KEY = "sb_publishable_nfJsyzjRbQ8jeIHgVHwoqg_-B1glb0G";
     var ADMIN_ID = "291DC";
     var ADMIN_PIN = "5344";
     var ownerUnlocked = false;
+
+    function getClinicPass() {
+      return localStorage.getItem("fdc_clinic_pass") || "";
+    }
+    function saveClinicPass() {
+      var v = document.getElementById("clinic-pass-input").value.trim();
+      if (!v) return;
+      localStorage.setItem("fdc_clinic_pass", v);
+      document.getElementById("clinic-auth-modal").style.display = "none";
+      loadAll();
+    }
+    function openClinicReauth() {
+      document.getElementById("clinic-pass-input").value = "";
+      document.getElementById("clinic-auth-modal").style.display = "flex";
+      setTimeout(function(){ document.getElementById("clinic-pass-input").focus(); }, 50);
+    }
+    function checkClinicAuth() {
+      if (!getClinicPass()) {
+        document.getElementById("clinic-auth-modal").style.display = "flex";
+        return false;
+      }
+      return true;
+    }
+    checkClinicAuth();
+
     function getTodayStr() {
       var d = new Date();
       return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
@@ -313,7 +349,12 @@
 
     function api(path, opt) {
       opt = opt || {};
-      var h = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" };
+      var h = {
+        "apikey": SB_KEY,
+        "Authorization": "Bearer " + SB_KEY,
+        "Content-Type": "application/json",
+        "x-clinic-pass": getClinicPass()
+      };
       if (opt.headers) { for (var k in opt.headers) h[k] = opt.headers[k]; }
       opt.headers = h;
       return fetch(SB_URL + path, opt);
@@ -330,6 +371,7 @@
 
     document.getElementById("memo-text").oninput = function(e) { document.getElementById("add-memo").disabled = !e.target.value.trim(); };
     document.getElementById("new-staff").oninput = function(e) { document.getElementById("add-staff").disabled = !e.target.value.trim(); };
+
    
     // ここから i-9
     async function loadAll() {
