@@ -171,10 +171,11 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:8px;">
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px;">🔑 再認証</button>
-      <div class="ver-foot" style="margin:0;">Ver.2.3.5　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.2.3.6　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" id="open-owner" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px;">🔐 管理画面</button>
     </div>
   </div>
+
 
 
 
@@ -270,7 +271,8 @@
           <button type="button" class="btn-owner-auth" style="margin-top:4px;" onclick="loginOwner()">AUTHENTICATE</button>
         </div>
 
-        <div id="owner-panel-box" style="display:none;">
+
+                <div id="owner-panel-box" style="display:none;">
           <div style="font-size:11px; color:#94a3b8; margin:0 0 10px; text-align:center;">
             職員の区分・誕生日・パート勤務時間の管理（変更は即時保存）
           </div>
@@ -298,12 +300,14 @@
     <div class="auth-box">
       <h3 style="margin:0 0 8px; color:#285e61;">🔒 クリニック専用認証</h3>
       <p style="font-size:12px; color:#2d3748; margin:0 0 12px;">初回のみ医院パスコードを入力してください</p>
-      <input type="password" id="clinic-pass-input" placeholder="パスコードを入力" onkeydown="if(event.key==='Enter')saveClinicPass()" style="margin-bottom:12px; text-align:center;">
-      <button type="button" class="btn btn-primary" onclick="saveClinicPass()" style="width:100%; padding:11px;">認証して開く</button>
+      <input type="text" id="clinic-pass-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="パスコードを入力" onkeydown="if(event.key==='Enter')saveClinicPass()" style="margin-bottom:8px; text-align:center; -webkit-text-security:disc;">
+      <div id="clinic-auth-err" style="font-size:12px; color:#e53e3e; font-weight:bold; min-height:18px; margin-bottom:8px;"></div>
+      <button type="button" class="btn btn-primary" id="clinic-pass-btn" onclick="saveClinicPass()" style="width:100%; padding:11px;">認証して開く</button>
     </div>
   </div>
 
-  <script>
+
+    <script>
     // ここから i-7 (JS開始)
     var SB_URL = "https://" + "krwddlhwqkgggyxdcncn" + ".supabase.co/rest/v1";
     var SB_KEY = "sb_publishable_nfJsyzjRbQ8jeIHgVHwoqg_-B1glb0G";
@@ -311,20 +315,62 @@
     var ADMIN_PIN = "5344";
     var ownerUnlocked = false;
 
-    function getClinicPass() {
-      return localStorage.getItem("fdc_clinic_pass") || "";
+    function normalizeClinicPass(raw) {
+      return String(raw || "")
+        .replace(/[！-～]/g, function(s){ return String.fromCharCode(s.charCodeAt(0) - 0xFEE0); })
+        .replace(/\s+/g, "")
+        .toLowerCase();
     }
-    function saveClinicPass() {
-      var v = document.getElementById("clinic-pass-input").value.trim();
-      if (!v) return;
-      localStorage.setItem("fdc_clinic_pass", v);
-      document.getElementById("clinic-auth-modal").style.display = "none";
-      loadAll();
+    function getClinicPass() {
+      return normalizeClinicPass(localStorage.getItem("fdc_clinic_pass") || "");
+    }
+    async function saveClinicPass() {
+      var inp = document.getElementById("clinic-pass-input");
+      var errEl = document.getElementById("clinic-auth-err");
+      var btn = document.getElementById("clinic-pass-btn");
+      var v = normalizeClinicPass(inp ? inp.value : "");
+      if (!v) {
+        if (errEl) errEl.innerText = "パスコードを入力してください";
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.innerText = "認証確認中..."; }
+      if (errEl) errEl.innerText = "";
+      try {
+        var testRes = await fetch(SB_URL + "/staff?select=id&limit=1", {
+          headers: {
+            "apikey": SB_KEY,
+            "Authorization": "Bearer " + SB_KEY,
+            "Content-Type": "application/json",
+            "x-clinic-pass": v
+          }
+        });
+        if (!testRes.ok) {
+          if (errEl) errEl.innerText = "パスコードが正しくありません";
+          if (btn) { btn.disabled = false; btn.innerText = "認証して開く"; }
+          return;
+        }
+        var rows = await testRes.json();
+        if (!Array.isArray(rows) || rows.length === 0) {
+          if (errEl) errEl.innerText = "パスコードが正しくありません（再確認してください）";
+          if (btn) { btn.disabled = false; btn.innerText = "認証して開く"; }
+          return;
+        }
+        localStorage.setItem("fdc_clinic_pass", v);
+        document.getElementById("clinic-auth-modal").style.display = "none";
+        if (btn) { btn.disabled = false; btn.innerText = "認証して開く"; }
+        loadAll();
+      } catch (e) {
+        if (errEl) errEl.innerText = "通信エラー：Wi-Fi接続を確認してください";
+        if (btn) { btn.disabled = false; btn.innerText = "認証して開く"; }
+      }
     }
     function openClinicReauth() {
-      document.getElementById("clinic-pass-input").value = "";
+      var inp = document.getElementById("clinic-pass-input");
+      var errEl = document.getElementById("clinic-auth-err");
+      if (inp) inp.value = "";
+      if (errEl) errEl.innerText = "";
       document.getElementById("clinic-auth-modal").style.display = "flex";
-      setTimeout(function(){ document.getElementById("clinic-pass-input").focus(); }, 50);
+      setTimeout(function(){ if (inp) inp.focus(); }, 50);
     }
     function checkClinicAuth() {
       if (!getClinicPass()) {
@@ -343,6 +389,8 @@
     var staffs = [], leaves = [], memos = [], customClosed = {}, holidays = {}, selDate = getTodayStr();
     var ROLE_LABELS = { DIRECTOR: "院長", DH: "社員DH", DA_ASSIST: "社員DA", PART_DH: "パDH", PART_DA: "パDA", DA_RECEPT: "受付DA" };
 
+
+      
   
     // ここから i-8
     fetch("https://" + "holidays-jp.github.io" + "/api/v1/date.json").then(function(r){ return r.json(); }).then(function(d){ holidays = d; renderCal(); }).catch(function(){});
@@ -374,7 +422,11 @@
 
    
     // ここから i-9
+    var isLoadingAll = false;
     async function loadAll() {
+      if (!getClinicPass()) return;
+      if (isLoadingAll) return;
+      isLoadingAll = true;
       try {
         var r1 = await api("/staff?order=id.asc");
         if (!r1.ok) throw new Error(await r1.text());
@@ -383,7 +435,10 @@
         var r2 = await api("/leaves?select=*");
         leaves = r2.ok ? await r2.json() : [];
 
-        var r3 = await api("/memos?order=is_important.desc,id.desc");
+        var r3 = await api("/memos?select=id,date,author,content,is_important,read_by,file_name&order=is_important.desc,id.desc");
+        if (!r3.ok) {
+          r3 = await api("/memos?order=is_important.desc,id.desc");
+        }
         memos = r3.ok ? await r3.json() : [];
 
         var r4 = await api("/closed_days?select=*");
@@ -398,9 +453,13 @@
         document.getElementById("status").innerText = "";
       } catch (e) {
         document.getElementById("status").innerText = "通信エラー: " + e.message;
+      } finally {
+        isLoadingAll = false;
       }
     }
     loadAll(); setInterval(loadAll, 8000);
+
+
 
                                                                 
     // ここから i-10
@@ -563,12 +622,37 @@
       }
     }
 
-    function openAttachment(idx) {
+
+          async function openAttachment(idx) {
       var m = memos[idx];
       if (!m) return;
-      var src = m.file_data || m.file_url || m.attachment || m.image_url || m.pdf_url || "";
-      if (!src) return;
+      var modal = document.getElementById("attach-viewer-modal");
+      var titleEl = document.getElementById("attach-viewer-title");
+      var extEl = document.getElementById("attach-viewer-ext");
+      var bodyEl = document.getElementById("attach-viewer-body");
+      if (!modal || !bodyEl) return;
+
       var fName = m.file_name || "添付ファイル";
+      if (titleEl) titleEl.innerText = fName;
+      bodyEl.innerHTML = '<div style="color:#f8fafc; font-size:15px; font-weight:bold; padding:40px;">添付データを読み込み中...</div>';
+      modal.style.display = "flex";
+
+      var src = m.file_data || m.file_url || m.attachment || m.image_url || m.pdf_url || "";
+      if (!src && m.id) {
+        var res = await api("/memos?id=eq." + m.id + "&select=file_data,file_name");
+        if (res.ok) {
+          var rows = await res.json();
+          if (rows && rows[0]) {
+            src = rows[0].file_data || "";
+            m.file_data = src;
+          }
+        }
+      }
+      if (!src) {
+        bodyEl.innerHTML = '<div style="color:#feb2b2; font-size:14px; font-weight:bold; padding:40px;">添付データが見つかりませんでした</div>';
+        return;
+      }
+
       var isPdf = (src.indexOf("data:application/pdf") === 0 || fName.toLowerCase().indexOf(".pdf") !== -1 || src.toLowerCase().indexOf(".pdf") !== -1);
 
       if (currentAttachBlobUrl) {
@@ -581,13 +665,6 @@
         if (viewUrl !== src) currentAttachBlobUrl = viewUrl;
       }
 
-      var modal = document.getElementById("attach-viewer-modal");
-      var titleEl = document.getElementById("attach-viewer-title");
-      var extEl = document.getElementById("attach-viewer-ext");
-      var bodyEl = document.getElementById("attach-viewer-body");
-      if (!modal || !bodyEl) return;
-
-      if (titleEl) titleEl.innerText = fName;
       if (extEl) extEl.href = viewUrl;
 
       if (isPdf) {
@@ -599,26 +676,24 @@
         bodyEl.innerHTML =
           '<img src="' + viewUrl + '" style="width:100%; max-width:1000px; height:auto; display:block; margin:auto;">';
       }
-      modal.style.display = "flex";
     }
 
-    function renderMemoCardHtml(m) {
+
+          function renderMemoCardHtml(m) {
       var me = document.getElementById("user-select").value;
       var readers = getReadersList(m);
       var isRead = me && readers.indexOf(me) !== -1;
       var bodyTxt = m.content || m.text || m.body || m.message || "";
       var authorTxt = m.author || m.sender || m.user_name || "スタッフ";
       var fSrc = m.file_data || m.file_url || m.attachment || m.image_url || m.pdf_url || "";
-      var fName = m.file_name || "添付ファイル";
+      var fName = m.file_name || "";
       var mIdx = memos.indexOf(m);
       var attachHtml = "";
-      if (fSrc) {
-        var isPdf = (fSrc.indexOf("data:application/pdf") === 0 || fName.toLowerCase().indexOf(".pdf") !== -1 || fSrc.toLowerCase().indexOf(".pdf") !== -1);
-        if (isPdf) {
-          attachHtml = '<div style="margin:6px 0;"><button type="button" class="btn btn-sm" style="background:#edf2f7; border:1px solid #cbd5e0;" onclick="openAttachment(' + mIdx + ')">📄 ' + escapeHtml(fName) + ' を開く</button></div>';
-        } else {
-          attachHtml = '<div style="margin:6px 0;"><img src="' + fSrc + '" onclick="openAttachment(' + mIdx + ')" style="max-width:100%; max-height:180px; border-radius:8px; border:1px solid #cbd5e0; cursor:pointer;" title="タップで拡大"></div>';
-        }
+      if (fSrc || fName) {
+        var dispName = fName || "添付ファイル";
+        var isPdf = (fSrc.indexOf("data:application/pdf") === 0 || dispName.toLowerCase().indexOf(".pdf") !== -1);
+        var icon = isPdf ? "📄 " : "🖼️ ";
+        attachHtml = '<div style="margin:6px 0;"><button type="button" class="btn btn-sm" style="background:#edf2f7; border:1px solid #cbd5e0;" onclick="openAttachment(' + mIdx + ')">' + icon + escapeHtml(dispName) + ' を開く</button></div>';
       }
       var cls = "memo-box" + (m.is_important ? " imp" : "");
       return '<div class="' + cls + '">' +
@@ -654,7 +729,8 @@
       window.print();
     }
 
-    var memoSearchMode = "AND";
+
+          var memoSearchMode = "AND";
 
     function normalizeSearchStr(s) {
       return String(s || "").replace(/[Ａ-Ｚａ-ｚ０-９]/g, function(c) {
@@ -755,6 +831,9 @@
           '</div>';
         }).join("");
     }
+
+
+      
 
 
     // ここから i-12
