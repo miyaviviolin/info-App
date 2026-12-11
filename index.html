@@ -53,7 +53,8 @@
     .memo-cnt { font-size: 10px; font-weight: bold; background: #bee3f8; color: #1a365d; padding: 0 4px; border-radius: 6px; }
     .memo-cnt.imp { background: #feb2b2; color: #742a2a; }
 
-<!-- ここから i-4 -->
+
+    <!-- ここから i-4 -->
     .lv-tag { font-size: 10px; font-weight: bold; line-height: 1.1; padding: 1px 3px; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
     .day .lv-tag { font-size: 8.5px; line-height: 1.0; padding: 1px 1px; margin-bottom: -3px; transform: scale(0.75); transform-origin: center top; width: 133%; margin-left: -16.5%; }
     .lv-full { background: #fed7d7; color: #742a2a; }
@@ -81,11 +82,11 @@
     .owner-card { background: rgba(30, 41, 59, 0.85); border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 10px; }
     .owner-input { width: 100% !important; padding: 11px 14px !important; border-radius: 10px !important; border: 1px solid #475569 !important; background: #0f172a !important; color: #f8fafc !important; box-shadow: none !important; font-size: 15px !important; margin-bottom: 12px !important; letter-spacing: 0.5px; }
     .owner-input:focus { outline: none; border-color: #38bdf8 !important; box-shadow: 0 0 0 2px rgba(56,189,248,0.25) !important; }
-    .owner-select, .owner-date { width: auto !important; padding: 6px 10px !important; border-radius: 8px !important; border: 1px solid #475569 !important; background: #0f172a !important; color: #f8fafc !important; box-shadow: none !important; font-size: 12px !important; margin: 0 !important; }
+    .owner-select, .owner-date { width: auto !important; padding: 6px 10px !important; border-radius: 8px !important; border: 1px solid #475569 !important; background: #0f172a !important; color: #f8fafc !important; box-shadow: none !important; font-size: 12px !important; margin: 0 !important; color-scheme: dark; }
+    .owner-date { min-width: 145px; cursor: pointer; }
     .btn-owner-auth { width: 100%; padding: 11px; border: none; border-radius: 10px; background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; font-weight: bold; font-size: 14px; cursor: pointer; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(2,132,199,0.35); }
     .btn-owner-auth:active { transform: scale(0.98); }
     .btn-owner-close { width: 100%; padding: 10px; border: 1px solid #475569; border-radius: 10px; background: #1e293b; color: #cbd5e1; font-weight: bold; font-size: 13px; cursor: pointer; }
-
     .bday-banner { background: linear-gradient(135deg, #fff5f7, #fed7e2); border: 2px solid #f687b3; color: #97266d; padding: 10px 12px; border-radius: 14px; text-align: center; font-weight: bold; margin-bottom: 10px; font-size: 13px; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
     .btn-celebrate { background: linear-gradient(135deg, #ed64a6, #d53f8c) !important; color: #fff !important; padding: 5px 12px; border-radius: 10px; font-size: 12px; border: none; cursor: pointer; font-weight: bold; box-shadow: 0 2px 6px rgba(213,63,140,0.35); }
     .btn-celebrate:active { transform: scale(0.95); }
@@ -113,7 +114,6 @@
     }
   </style>
 </head>
-
 
 
 
@@ -171,7 +171,7 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:8px;">
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px;">🔑 再認証</button>
-      <div class="ver-foot" style="margin:0;">Ver.2.3.6　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.2.3.7　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" id="open-owner" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px;">🔐 管理画面</button>
     </div>
   </div>
@@ -511,7 +511,7 @@
         launchConfetti();
       }
     }
-        function buildShiftTimeSelect(id, val, onchangeStr) {
+    function buildShiftTimeSelect(id, val, onchangeStr) {
       var times = [""];
       for (var m = 8 * 60 + 30; m <= 19 * 60; m += 15) {
         times.push(String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0"));
@@ -520,8 +520,7 @@
         times.map(function(t){ return '<option value="' + t + '"' + (val === t ? " selected" : "") + '>' + (t || "--:--") + '</option>'; }).join("") +
       '</select>';
     }
-
-    function renderStaff() {
+    function renderStaff(forceOwnerList) {
       var uSel = document.getElementById("user-select"), prev = uSel.value || localStorage.getItem("me") || "";
       uSel.innerHTML = staffs.map(function(s){ return '<option value="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + '</option>'; }).join("");
       if (prev) uSel.value = prev;
@@ -541,6 +540,10 @@
         var rTxt = s.role && ROLE_LABELS[s.role] ? " [" + ROLE_LABELS[s.role] + "]" : "";
         return '<option value="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + rTxt + '</option>';
       }).join("");
+
+      var ownerModal = document.getElementById("owner-modal");
+      var isOwnerOpen = ownerModal && ownerModal.style.display === "flex";
+      if (isOwnerOpen && !forceOwnerList) return;
 
       document.getElementById("owner-staff-list").innerHTML = staffs.map(function(s){
         var r = s.role || "";
@@ -577,6 +580,7 @@
         '</div>';
       }).join("");
     }
+
 
 
             
@@ -930,7 +934,7 @@
       document.getElementById("day-modal").style.display = "flex";
     }
      
-         // ここから i-14
+           // ここから i-14
     var pendingFileData = "", pendingFileName = "";
     function updateMemoSubmitState() {
       var hasTxt = Boolean(document.getElementById("memo-text").value.trim());
@@ -989,7 +993,7 @@
         if (ownerUnlocked) {
           document.getElementById("owner-login-box").style.display = "none";
           document.getElementById("owner-panel-box").style.display = "block";
-          renderStaff();
+          renderStaff(true);
         } else {
           document.getElementById("owner-id").value = "";
           document.getElementById("owner-pin").value = "";
@@ -1008,12 +1012,11 @@
         ownerUnlocked = true;
         document.getElementById("owner-login-box").style.display = "none";
         document.getElementById("owner-panel-box").style.display = "block";
-        renderStaff();
+        renderStaff(true);
       } else {
         alert("IDまたはPINが正しくありません");
       }
     }
-
     document.getElementById("prev-m").onclick = function() { curMonth--; if(curMonth<1){curMonth=12;curYear--;} renderCal(); };
     document.getElementById("next-m").onclick = function() { curMonth++; if(curMonth>12){curMonth=1;curYear++;} renderCal(); };
     document.getElementById("this-m").onclick = function() {
@@ -1083,8 +1086,9 @@
       var res = await api("/staff?id=eq." + id, { method: "PATCH", body: JSON.stringify(bodyObj) });
       if (!res.ok) return alert("更新エラー: " + await res.text());
       await loadAll();
+      renderStaff(true);
     }
-    async function delStaff(id) { if(confirm("この職員を削除しますか？")) { await api("/staff?id=eq." + id, { method: "DELETE" }); await loadAll(); } }
+    async function delStaff(id) { if(confirm("この職員を削除しますか？")) { await api("/staff?id=eq." + id, { method: "DELETE" }); await loadAll(); renderStaff(true); } }
 
     document.getElementById("add-memo").onclick = async function() {
       var content = document.getElementById("memo-text").value.trim();
