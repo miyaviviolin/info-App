@@ -50,8 +50,9 @@
     .day.selected { outline: 2px solid #2b6cb0; background: #ebf8ff; }
     .day-top { display: flex; justify-content: space-between; align-items: center; padding: 0 2px; margin-bottom: 2px; }
     .day-num { font-size: 12px; font-weight: bold; }
-    .memo-cnt { font-size: 10px; font-weight: bold; background: #bee3f8; color: #1a365d; padding: 0 4px; border-radius: 6px; }
-    .memo-cnt.imp { background: #feb2b2; color: #742a2a; }
+    .memo-cnt { font-family: "Arial Rounded MT Bold", "Helvetica Neue", Arial, sans-serif; font-size: 10.5px; font-weight: 900; line-height: 1.1; background: #bee3f8; color: #1e40af; border: 1px solid #90cdf4; padding: 1px 5px; border-radius: 999px; white-space: nowrap; }
+    .memo-cnt.imp { background: #feb2b2; color: #9b2c2c; border-color: #fc8181; }
+
 
 
 <!-- ここから i-4 -->
@@ -173,18 +174,19 @@
         <span class="lv-tag lv-dh-part" style="padding:2px 6px;">パDH</span>
         <span class="lv-tag lv-da-full" style="padding:2px 6px;">社員DA</span>
         <span class="lv-tag lv-da-part" style="padding:2px 6px;">パDA・受付</span>
-        <span class="memo-cnt" style="padding:2px 6px;">💬伝達件数</span>
+        <span class="memo-cnt" style="padding:2px 7px;">1</span><span style="font-size:10px; color:#4a5568; margin-left:-3px;">伝達件数</span>
       </div>
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:6px;">
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px; white-space:nowrap; flex-shrink:0;">再認証</button>
       <div class="ver-foot" style="margin:0; line-height:1.3; flex:1; min-width:0; text-align:center;">
-        <div style="font-size:11px;">Ver.2.8.9</div>
+        <div style="font-size:11px;">Ver.2.9.9</div>
         <div style="font-size:8.5px; white-space:nowrap; letter-spacing:-0.3px;">© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       </div>
       <button type="button" class="btn btn-sm" id="open-owner" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px; white-space:nowrap; flex-shrink:0;">管理画面</button>
     </div>
   </div>
+
 
 
 
@@ -866,14 +868,14 @@
       return dow === 0 || dow === 3 || Boolean(holidays[ds]);
     }
 
-    function getLeaveRoleClass(staffName) {
-      var st = staffs.find(function(s){ return s.name === staffName; });
-      var role = st ? (st.role || "") : "";
-      if (role === "DH") return "lv-dh-full";
-      if (role === "PART_DH_LUNCH" || role === "PART_DH_AM") return "lv-dh-part";
-      if (role === "DA_ASSIST") return "lv-da-full";
-      if (role === "PART_DA" || role === "PART_RECEPT") return "lv-da-part";
-      return "lv-other";
+    function getLeaveColorClass(name) {
+      var st = staffs.find(function(s){ return s.name === name; });
+      var r = st ? (st.role || "") : "";
+      if (r === "DH") return "lv-dh-full";
+      if (r === "PART_DH_LUNCH" || r === "PART_DH_AM") return "lv-dh-part";
+      if (r === "DA_ASSIST") return "lv-da-full";
+      if (r === "PART_DA" || r === "PART_RECEPT") return "lv-da-part";
+      return "lv-full";
     }
 
     function renderCal() {
@@ -892,11 +894,11 @@
         var isTodayBday = (ds === todayStr) && staffs.some(function(s){ return s.birthday && s.birthday.slice(5) === mmdd; });
 
         var tagsHtml = dayLvs.map(function(l){
-          var cls = getLeaveRoleClass(l.name);
+          var cls = getLeaveColorClass(l.name);
           return '<div class="lv-tag ' + cls + '">' + escapeHtml(formatLeaveBadge(l)) + '</div>';
         }).join("");
 
-        var mBadge = dayMemos.length ? '<span class="memo-cnt' + (hasImp ? ' imp' : '') + '">💬' + dayMemos.length + '</span>' : '';
+        var mBadge = dayMemos.length ? '<span class="memo-cnt' + (hasImp ? ' imp' : '') + '">' + dayMemos.length + '</span>' : '';
         var bIcon = isTodayBday ? '<span style="font-size:11px;">🎂</span>' : '';
         var clsList = ["day"];
         if (closed) clsList.push("closed");
@@ -916,6 +918,7 @@
       renderSelectedDayPanel();
       openDay(ds);
     }
+
 
  
     // ここから i-13
