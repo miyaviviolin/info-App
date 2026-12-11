@@ -78,18 +78,18 @@
     .search-res-item:hover { background: #ebf8ff; border-color: #3182ce; }
     .search-res-item.imp { background: #fff5f5; border-color: #feb2b2; }
 
-    /* 院長専用クールモード */
-    .owner-theme { background: linear-gradient(145deg, #0f172a, #1e293b) !important; color: #f1f5f9 !important; border: 1px solid #334155; }
-    .owner-theme .modal-footer { border-top-color: #334155; }
-    .owner-card { background: rgba(30, 41, 59, 0.85); border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 10px; }
-    .owner-input { width: 100% !important; padding: 11px 14px !important; border-radius: 10px !important; border: 1px solid #475569 !important; background: #0f172a !important; color: #f8fafc !important; box-shadow: none !important; font-size: 15px !important; margin-bottom: 12px !important; letter-spacing: 0.5px; }
-    .owner-input:focus { outline: none; border-color: #38bdf8 !important; box-shadow: 0 0 0 2px rgba(56,189,248,0.25) !important; }
-    .owner-select, .owner-date { width: auto !important; padding: 6px 10px !important; border-radius: 8px !important; border: 1px solid #475569 !important; background: #0f172a !important; color: #f8fafc !important; box-shadow: none !important; font-size: 13px !important; margin: 0 !important; }
+    /* 院長専用クールモード（落ち着いたスレート調） */
+    .owner-theme { background: linear-gradient(145deg, #1e293b, #283548) !important; color: #e2e8f0 !important; border: 1px solid #3b4b61; }
+    .owner-theme .modal-footer { border-top-color: #3b4b61; }
+    .owner-card { background: rgba(45, 58, 77, 0.72); border: 1px solid #42536b; border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .owner-input { width: 100% !important; padding: 11px 14px !important; border-radius: 10px !important; border: 1px solid #4c5f7a !important; background: #1c2636 !important; color: #e2e8f0 !important; box-shadow: none !important; font-size: 15px !important; margin-bottom: 12px !important; letter-spacing: 0.5px; }
+    .owner-input:focus { outline: none; border-color: #7da2c8 !important; box-shadow: 0 0 0 2px rgba(125,162,200,0.2) !important; }
+    .owner-select, .owner-date { width: auto !important; padding: 6px 10px !important; border-radius: 8px !important; border: 1px solid #4c5f7a !important; background: #1c2636 !important; color: #e2e8f0 !important; box-shadow: none !important; font-size: 13px !important; margin: 0 !important; }
     .owner-date { width: 135px !important; text-align: center; letter-spacing: 0.5px; font-weight: bold; }
-    .owner-date:focus { outline: none; border-color: #38bdf8 !important; box-shadow: 0 0 0 2px rgba(56,189,248,0.25) !important; }
-    .btn-owner-auth { width: 100%; padding: 11px; border: none; border-radius: 10px; background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; font-weight: bold; font-size: 14px; cursor: pointer; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(2,132,199,0.35); }
+    .owner-date:focus { outline: none; border-color: #7da2c8 !important; box-shadow: 0 0 0 2px rgba(125,162,200,0.2) !important; }
+    .btn-owner-auth { width: 100%; padding: 11px; border: 1px solid #527399; border-radius: 10px; background: linear-gradient(135deg, #3b5978, #2d4661); color: #f1f5f9; font-weight: bold; font-size: 14px; cursor: pointer; letter-spacing: 0.5px; box-shadow: 0 3px 10px rgba(15,23,42,0.28); }
     .btn-owner-auth:active { transform: scale(0.98); }
-    .btn-owner-close { width: 100%; padding: 10px; border: 1px solid #475569; border-radius: 10px; background: #1e293b; color: #cbd5e1; font-weight: bold; font-size: 13px; cursor: pointer; }
+    .btn-owner-close { width: 100%; padding: 10px; border: 1px solid #4c5f7a; border-radius: 10px; background: #263345; color: #cbd5e1; font-weight: bold; font-size: 13px; cursor: pointer; }
 
     .bday-banner { background: linear-gradient(135deg, #fff5f7, #fed7e2); border: 2px solid #f687b3; color: #97266d; padding: 10px 12px; border-radius: 14px; text-align: center; font-weight: bold; margin-bottom: 10px; font-size: 13px; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
     .btn-celebrate { background: linear-gradient(135deg, #ed64a6, #d53f8c) !important; color: #fff !important; padding: 5px 12px; border-radius: 10px; font-size: 12px; border: none; cursor: pointer; font-weight: bold; box-shadow: 0 2px 6px rgba(213,63,140,0.35); }
@@ -118,6 +118,7 @@
     }
   </style>
 </head>
+
 
 
 
@@ -178,7 +179,7 @@
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:6px;">
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px; white-space:nowrap; flex-shrink:0;">再認証</button>
       <div class="ver-foot" style="margin:0; line-height:1.3; flex:1; min-width:0; text-align:center;">
-        <div style="font-size:11px;">Ver.2.5.9</div>
+        <div style="font-size:11px;">Ver.2.6.9</div>
         <div style="font-size:8.5px; white-space:nowrap; letter-spacing:-0.3px;">© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       </div>
       <button type="button" class="btn btn-sm" id="open-owner" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px; white-space:nowrap; flex-shrink:0;">管理画面</button>
@@ -268,8 +269,8 @@
   <div class="modal" id="owner-modal">
     <div class="modal-body owner-theme" style="max-width:520px;">
       <div style="text-align:center; margin-bottom:14px;">
-        <div style="font-size:10px; letter-spacing:2px; color:#38bdf8; font-weight:bold;">FUKUI DENTAL CLINIC</div>
-        <h3 style="margin:2px 0 0; font-size:18px; color:#f8fafc;">ADMINISTRATOR CONSOLE</h3>
+        <div style="font-size:10px; letter-spacing:2px; color:#8ba6c4; font-weight:bold;">FUKUI DENTAL CLINIC</div>
+        <h3 style="margin:2px 0 0; font-size:18px; color:#e2e8f0;">ADMINISTRATOR CONSOLE</h3>
       </div>
       <div class="modal-scroll">
         <div id="owner-login-box" class="owner-card" style="padding:18px;">
@@ -402,6 +403,7 @@
       PART_DA: "パDA",
       PART_RECEPT: "パ受付"
     };
+
 
       
   
@@ -565,7 +567,7 @@
         var isPart = (r.indexOf("PART_") === 0);
         var bdayDisp = s.birthday ? s.birthday.replace(/-/g, "/") : "";
         var shiftHtml = isPart
-          ? '<div style="display:flex; align-items:center; gap:6px; margin-top:8px; font-size:11px; color:#38bdf8; font-weight:bold;">' +
+          ? '<div style="display:flex; align-items:center; gap:6px; margin-top:8px; font-size:11px; color:#8ba6c4; font-weight:bold;">' +
               '<span>SHIFT:</span>' +
               buildShiftTimeSelect(s.id, s.work_start || "", "updateStaffField(" + s.id + ",'work_start',this.value)") +
               '<span>〜</span>' +
@@ -574,7 +576,7 @@
           : '';
         return '<div class="owner-card" style="padding:11px 13px; margin-bottom:8px;">' +
           '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">' +
-            '<strong style="font-size:15px; color:#f8fafc;">' + escapeHtml(s.name) + '</strong>' +
+            '<strong style="font-size:15px; color:#e2e8f0;">' + escapeHtml(s.name) + '</strong>' +
             '<div style="display:flex; align-items:center; gap:6px;">' +
               '<select class="owner-select" onchange="updateStaffField(' + s.id + ',\'role\',this.value)">' +
                 '<option value=""' + (r === "" ? " selected" : "") + '>未設定</option>' +
@@ -586,13 +588,13 @@
                 '<option value="PART_DA"' + (r === "PART_DA" ? " selected" : "") + '>パDA</option>' +
                 '<option value="PART_RECEPT"' + (r === "PART_RECEPT" ? " selected" : "") + '>パ受付</option>' +
               '</select>' +
-              '<button type="button" style="background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid #ef4444; border-radius:7px; padding:5px 8px; font-size:11px; font-weight:bold; cursor:pointer;" onclick="delStaff(' + s.id + ')">削除</button>' +
+              '<button type="button" style="background:rgba(180,83,83,0.22); color:#e5b3b3; border:1px solid #9e5858; border-radius:7px; padding:5px 8px; font-size:11px; font-weight:bold; cursor:pointer;" onclick="delStaff(' + s.id + ')">削除</button>' +
             '</div>' +
           '</div>' +
           '<div style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:11px; color:#94a3b8; font-weight:bold;">' +
             '<span>BIRTHDAY:</span>' +
             '<input type="text" class="owner-date" inputmode="numeric" maxlength="10" placeholder="1995/07/11" value="' + bdayDisp + '" onkeydown="if(event.key===\'Enter\')this.blur()" onblur="saveStaffBirthday(' + s.id + ', this)">' +
-            '<span style="font-size:10px; color:#64748b; font-weight:normal;">例: 19950711 / 1995/07/11</span>' +
+            '<span style="font-size:10px; color:#73849c; font-weight:normal;">例: 19950711 / 1995/07/11</span>' +
           '</div>' +
           shiftHtml +
         '</div>';
