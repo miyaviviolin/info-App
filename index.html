@@ -54,7 +54,7 @@
     .memo-cnt.imp { background: #feb2b2; color: #742a2a; }
 
 
-    <!-- ここから i-4 -->
+<!-- ここから i-4 -->
     .lv-tag { font-size: 10px; font-weight: bold; line-height: 1.1; padding: 1px 3px; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
     .day .lv-tag { font-size: 8.5px; line-height: 1.0; padding: 1px 1px; margin-bottom: -3px; transform: scale(0.75); transform-origin: center top; width: 133%; margin-left: -16.5%; }
     .lv-full { background: #fed7d7; color: #742a2a; }
@@ -82,11 +82,13 @@
     .owner-card { background: rgba(30, 41, 59, 0.85); border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 10px; }
     .owner-input { width: 100% !important; padding: 11px 14px !important; border-radius: 10px !important; border: 1px solid #475569 !important; background: #0f172a !important; color: #f8fafc !important; box-shadow: none !important; font-size: 15px !important; margin-bottom: 12px !important; letter-spacing: 0.5px; }
     .owner-input:focus { outline: none; border-color: #38bdf8 !important; box-shadow: 0 0 0 2px rgba(56,189,248,0.25) !important; }
-    .owner-select, .owner-date { width: auto !important; padding: 6px 10px !important; border-radius: 8px !important; border: 1px solid #475569 !important; background: #0f172a !important; color: #f8fafc !important; box-shadow: none !important; font-size: 12px !important; margin: 0 !important; color-scheme: dark; }
-    .owner-date { min-width: 145px; cursor: pointer; }
+    .owner-select, .owner-date { width: auto !important; padding: 6px 10px !important; border-radius: 8px !important; border: 1px solid #475569 !important; background: #0f172a !important; color: #f8fafc !important; box-shadow: none !important; font-size: 13px !important; margin: 0 !important; }
+    .owner-date { width: 135px !important; text-align: center; letter-spacing: 0.5px; font-weight: bold; }
+    .owner-date:focus { outline: none; border-color: #38bdf8 !important; box-shadow: 0 0 0 2px rgba(56,189,248,0.25) !important; }
     .btn-owner-auth { width: 100%; padding: 11px; border: none; border-radius: 10px; background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; font-weight: bold; font-size: 14px; cursor: pointer; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(2,132,199,0.35); }
     .btn-owner-auth:active { transform: scale(0.98); }
     .btn-owner-close { width: 100%; padding: 10px; border: 1px solid #475569; border-radius: 10px; background: #1e293b; color: #cbd5e1; font-weight: bold; font-size: 13px; cursor: pointer; }
+
     .bday-banner { background: linear-gradient(135deg, #fff5f7, #fed7e2); border: 2px solid #f687b3; color: #97266d; padding: 10px 12px; border-radius: 14px; text-align: center; font-weight: bold; margin-bottom: 10px; font-size: 13px; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
     .btn-celebrate { background: linear-gradient(135deg, #ed64a6, #d53f8c) !important; color: #fff !important; padding: 5px 12px; border-radius: 10px; font-size: 12px; border: none; cursor: pointer; font-weight: bold; box-shadow: 0 2px 6px rgba(213,63,140,0.35); }
     .btn-celebrate:active { transform: scale(0.95); }
@@ -114,6 +116,7 @@
     }
   </style>
 </head>
+
 
 
 
@@ -171,10 +174,11 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:8px;">
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px;">🔑 再認証</button>
-      <div class="ver-foot" style="margin:0;">Ver.2.3.7　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.2.3.8　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" id="open-owner" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px;">🔐 管理画面</button>
     </div>
   </div>
+
 
 
 
@@ -520,6 +524,7 @@
         times.map(function(t){ return '<option value="' + t + '"' + (val === t ? " selected" : "") + '>' + (t || "--:--") + '</option>'; }).join("") +
       '</select>';
     }
+
     function renderStaff(forceOwnerList) {
       var uSel = document.getElementById("user-select"), prev = uSel.value || localStorage.getItem("me") || "";
       uSel.innerHTML = staffs.map(function(s){ return '<option value="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + '</option>'; }).join("");
@@ -548,6 +553,7 @@
       document.getElementById("owner-staff-list").innerHTML = staffs.map(function(s){
         var r = s.role || "";
         var isPart = (r === "PART_DH" || r === "PART_DA");
+        var bdayDisp = s.birthday ? s.birthday.replace(/-/g, "/") : "";
         var shiftHtml = isPart
           ? '<div style="display:flex; align-items:center; gap:6px; margin-top:8px; font-size:11px; color:#38bdf8; font-weight:bold;">' +
               '<span>SHIFT:</span>' +
@@ -574,7 +580,8 @@
           '</div>' +
           '<div style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:11px; color:#94a3b8; font-weight:bold;">' +
             '<span>BIRTHDAY:</span>' +
-            '<input type="date" class="owner-date" value="' + (s.birthday || "") + '" onchange="updateStaffField(' + s.id + ',\'birthday\',this.value || null)">' +
+            '<input type="text" class="owner-date" inputmode="numeric" maxlength="10" placeholder="1995/07/11" value="' + bdayDisp + '" onkeydown="if(event.key===\'Enter\')this.blur()" onblur="saveStaffBirthday(' + s.id + ', this)">' +
+            '<span style="font-size:10px; color:#64748b; font-weight:normal;">例: 19950711 / 1995/07/11</span>' +
           '</div>' +
           shiftHtml +
         '</div>';
@@ -934,7 +941,7 @@
       document.getElementById("day-modal").style.display = "flex";
     }
      
-           // ここから i-14
+             // ここから i-14
     var pendingFileData = "", pendingFileName = "";
     function updateMemoSubmitState() {
       var hasTxt = Boolean(document.getElementById("memo-text").value.trim());
@@ -1017,6 +1024,7 @@
         alert("IDまたはPINが正しくありません");
       }
     }
+
     document.getElementById("prev-m").onclick = function() { curMonth--; if(curMonth<1){curMonth=12;curYear--;} renderCal(); };
     document.getElementById("next-m").onclick = function() { curMonth++; if(curMonth>12){curMonth=1;curYear++;} renderCal(); };
     document.getElementById("this-m").onclick = function() {
@@ -1081,6 +1089,31 @@
       await loadAll();
       alert(name + " さんを登録しました！");
     };
+    async function saveStaffBirthday(id, inp) {
+      var st = staffs.find(function(x){ return x.id === id; });
+      var prevIso = (st && st.birthday) ? st.birthday : "";
+      var raw = String(inp.value || "").replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).trim();
+      if (!raw) {
+        if (prevIso) await updateStaffField(id, "birthday", null);
+        return;
+      }
+      var iso = "";
+      if (/^\d{8}$/.test(raw)) {
+        iso = raw.slice(0,4) + "-" + raw.slice(4,6) + "-" + raw.slice(6,8);
+      } else {
+        var m = raw.match(/^(\d{4})[\/\-\.年](\d{1,2})[\/\-\.月](\d{1,2})日?$/);
+        if (m) iso = m[1] + "-" + String(m[2]).padStart(2,"0") + "-" + String(m[3]).padStart(2,"0");
+      }
+      var dObj = iso ? new Date(Number(iso.slice(0,4)), Number(iso.slice(5,7)) - 1, Number(iso.slice(8,10))) : null;
+      var isValid = dObj && dObj.getFullYear() === Number(iso.slice(0,4)) && (dObj.getMonth() + 1) === Number(iso.slice(5,7)) && dObj.getDate() === Number(iso.slice(8,10));
+      if (!isValid || Number(iso.slice(0,4)) < 1920 || Number(iso.slice(0,4)) > 2026) {
+        alert("誕生日は「19950711」または「1995/07/11」の形式で入力してください");
+        inp.value = prevIso ? prevIso.replace(/-/g, "/") : "";
+        return;
+      }
+      inp.value = iso.replace(/-/g, "/");
+      if (iso !== prevIso) await updateStaffField(id, "birthday", iso);
+    }
     async function updateStaffField(id, field, val) {
       var bodyObj = {}; bodyObj[field] = val;
       var res = await api("/staff?id=eq." + id, { method: "PATCH", body: JSON.stringify(bodyObj) });
@@ -1130,3 +1163,4 @@
   </script>
 </body>
 </html>
+
