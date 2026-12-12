@@ -73,6 +73,9 @@
     .lv-dh-part { background: #feb2b2; color: #742a2a; }
     .lv-da-full { background: #0095b6; color: #ffffff; }
     .lv-da-part { background: #90cdf4; color: #1a365d; }
+    .lv-closed-half { background: #475569; color: #ffffff; border: 1px solid #1e293b; }
+    .closed-opt-box { display: none; gap: 6px; margin-top: 8px; padding: 8px; background: #fff5f5; border: 1.5px solid #feb2b2; border-radius: 12px; }
+    .closed-opt-btn { flex: 1; padding: 8px 4px; border: none; border-radius: 9px; font-weight: 900; font-size: 12px; cursor: pointer; color: #fff; }
     .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.55); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100; }
     .modal-body { width: 100%; max-width: 500px; max-height: 90vh; display: flex; flex-direction: column; background: #e6f4f1; border-radius: 22px; padding: 18px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
     .modal-scroll { flex: 1; overflow-y: auto; padding-right: 4px; min-height: 0; }
@@ -190,7 +193,7 @@
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:6px;">
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px; white-space:nowrap; flex-shrink:0;">再認証</button>
       <div class="ver-foot" style="margin:0; line-height:1.3; flex:1; min-width:0; text-align:center;">
-        <div style="font-size:11px;">Ver.3.4.9</div>
+        <div style="font-size:11px;">Ver.3.5.0</div>
         <div style="font-size:8.5px; white-space:nowrap; letter-spacing:-0.3px;">© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       </div>
       <button type="button" class="btn btn-sm" id="open-owner" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px; white-space:nowrap; flex-shrink:0;">管理画面</button>
@@ -246,6 +249,11 @@
 
         <div style="text-align:center;">
           <button class="btn btn-sm" id="toggle-closed" style="width:100%; padding:8px 10px;"></button>
+          <div id="closed-opt-box" class="closed-opt-box">
+            <button type="button" class="closed-opt-btn" style="background:#e53e3e;" onclick="applyClosedMode('FULL')">全日休診</button>
+            <button type="button" class="closed-opt-btn" style="background:#dd6b20;" onclick="applyClosedMode('AM')">午前のみ休診</button>
+            <button type="button" class="closed-opt-btn" style="background:#3182ce;" onclick="applyClosedMode('PM')">午後のみ休診</button>
+          </div>
         </div>
       </div>
       <div class="modal-footer">
@@ -253,6 +261,7 @@
       </div>
     </div>
   </div>
+
 
 
     <!-- ここから i-7 -->
@@ -879,6 +888,12 @@
       return dow === 0 || dow === 3 || Boolean(holidays[ds]);
     }
 
+    function getHalfClosedType(ds) {
+      var hit = leaves.find(function(l){ return l.date === ds && (l.name === "__CLOSED_AM__" || l.name === "__CLOSED_PM__"); });
+      if (!hit) return "";
+      return hit.name === "__CLOSED_AM__" ? "AM" : "PM";
+    }
+
     function getLeaveColorClass(name) {
       var st = staffs.find(function(s){ return s.name === name; });
       var r = st ? (st.role || "") : "";
@@ -898,13 +913,17 @@
       for (var d = 1; d <= lastDate; d++) {
         var ds = curYear + "-" + String(curMonth).padStart(2,"0") + "-" + String(d).padStart(2,"0");
         var dow = new Date(curYear, curMonth - 1, d).getDay(), closed = isClosed(ds, dow);
-        var dayLvs = leaves.filter(function(l){ return l.date === ds; });
+        var halfType = closed ? "" : getHalfClosedType(ds);
+        var dayLvs = leaves.filter(function(l){ return l.date === ds && l.name !== "__CLOSED_AM__" && l.name !== "__CLOSED_PM__"; });
         var dayMemos = memos.filter(function(m){ return memoMatchesDate(m, ds); });
         var hasImp = dayMemos.some(function(m){ return m.is_important; });
         var mmdd = ds.slice(5);
         var isTodayBday = (ds === todayStr) && staffs.some(function(s){ return s.birthday && s.birthday.slice(5) === mmdd; });
 
-        var tagsHtml = dayLvs.map(function(l){
+        var halfTagHtml = halfType
+          ? '<div class="lv-tag lv-closed-half">' + (halfType === "AM" ? "午前休診" : "午後休診") + '</div>'
+          : '';
+        var tagsHtml = halfTagHtml + dayLvs.map(function(l){
           var cls = getLeaveColorClass(l.name);
           return '<div class="lv-tag ' + cls + '">' + escapeHtml(formatLeaveBadge(l)) + '</div>';
         }).join("");
@@ -931,7 +950,7 @@
     }
 
 
- 
+
     // ここから i-13
     function renderDayModalLists() {
       var dayMemos = memos.filter(function(m){ return memoMatchesDate(m, selDate); });
@@ -940,11 +959,45 @@
       document.getElementById("modal-memo-list").innerHTML = dayMemos.length
         ? dayMemos.map(renderMemoCardHtml).join("")
         : '<div style="text-align:center; font-size:12px; color:#718096; padding:6px;">まだ伝達事項は登録されていません</div>';
-      var dayLvs = leaves.filter(function(l){ return l.date === selDate; });
+      var dayLvs = leaves.filter(function(l){ return l.date === selDate && l.name !== "__CLOSED_AM__" && l.name !== "__CLOSED_PM__"; });
       document.getElementById("day-leave-list").innerHTML = dayLvs.map(function(l){
         return '<div class="item-row"><span><strong>' + escapeHtml(l.name) + '</strong>（' + escapeHtml(l.type) + '）</span>' +
           '<button class="btn btn-danger" onclick="delLeave(' + l.id + ')">取消</button></div>';
       }).join("");
+    }
+
+    async function applyClosedMode(mode) {
+      var ds = selDate;
+      var resAppt = await api("/appointments?date=eq." + ds + "&lane=neq.VISITOR&select=id,start_time,patient_name&order=start_time.asc");
+      if (resAppt.ok) {
+        var ptList = await resAppt.json();
+        var hitPts = ptList.filter(function(a) {
+          if (mode === "FULL") return true;
+          var t = String(a.start_time || "09:00");
+          if (mode === "AM") return t < "12:30";
+          if (mode === "PM") return t >= "12:30";
+          return true;
+        });
+        if (hitPts.length > 0) {
+          var modeLabel = mode === "FULL" ? "全日休診" : (mode === "AM" ? "午前のみ休診" : "午後のみ休診");
+          var sample = hitPts.slice(0, 5).map(function(a){ return "・" + a.start_time + " " + (a.patient_name || ""); }).join("\n");
+          if (hitPts.length > 5) sample += "\n・ほか " + (hitPts.length - 5) + "名";
+          var ok = confirm("⚠️ この日（" + ds + "）の該当時間帯にはまだ患者さんの予約が " + hitPts.length + "件 残っています！\n\n" + sample + "\n\n本当に【" + modeLabel + "】に変更しますか？");
+          if (!ok) return;
+        }
+      }
+      await api("/leaves?date=eq." + ds + "&name=in.(__CLOSED_AM__,__CLOSED_PM__)", { method: "DELETE" });
+      if (mode === "FULL") {
+        await api("/closed_days?on_conflict=date", { method: "POST", headers: { "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify({ date: ds, is_closed: true }) });
+      } else {
+        await api("/closed_days?on_conflict=date", { method: "POST", headers: { "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify({ date: ds, is_closed: false }) });
+        var code = (mode === "AM") ? "__CLOSED_AM__" : "__CLOSED_PM__";
+        var lbl = (mode === "AM") ? "午前休診" : "午後休診";
+        await api("/leaves", { method: "POST", body: JSON.stringify({ date: ds, name: code, type: lbl }) });
+      }
+      document.getElementById("closed-opt-box").style.display = "none";
+      await loadAll();
+      openDay(ds);
     }
 
     function openDay(ds) {
@@ -952,32 +1005,30 @@
       var p = ds.split("-").map(Number);
       var dow = new Date(p[0], p[1]-1, p[2]).getDay();
       var closed = isClosed(ds, dow);
-      document.getElementById("modal-date-title").innerText = ds + (closed ? "（休診日）" : "（診療日）");
+      var halfType = closed ? "" : getHalfClosedType(ds);
+      var isAnyClosed = closed || Boolean(halfType);
+      var statusLabel = closed ? "（休診日）" : (halfType === "AM" ? "（午前休診）" : (halfType === "PM" ? "（午後休診）" : "（診療日）"));
+      document.getElementById("modal-date-title").innerText = ds + statusLabel;
+      var optBox = document.getElementById("closed-opt-box");
+      if (optBox) optBox.style.display = "none";
       var tb = document.getElementById("toggle-closed");
-      tb.innerHTML = closed
-        ? 'この日を<span style="font-size:15px; font-weight:900; color:#2b6cb0; margin:0 2px;">【診療日】</span>に変更する'
+      tb.innerHTML = isAnyClosed
+        ? 'この日を<span style="font-size:15px; font-weight:900; color:#2b6cb0; margin:0 2px;">【診療日】</span>に戻す'
         : 'この日を<span style="font-size:15px; font-weight:900; color:#e53e3e; margin:0 2px;">【休診日】</span>に変更する';
       tb.onclick = async function() {
-        var nextClosed = !closed;
-        if (nextClosed) {
-          var resAppt = await api("/appointments?date=eq." + ds + "&lane=neq.VISITOR&select=id,start_time,patient_name&order=start_time.asc");
-          if (resAppt.ok) {
-            var ptList = await resAppt.json();
-            if (ptList.length > 0) {
-              var sample = ptList.slice(0, 5).map(function(a){ return "・" + a.start_time + " " + (a.patient_name || ""); }).join("\n");
-              if (ptList.length > 5) sample += "\n・ほか " + (ptList.length - 5) + "名";
-              var ok = confirm("⚠️ この日（" + ds + "）にはまだ患者さんの予約が " + ptList.length + "件 残っています！\n\n" + sample + "\n\n本当に【休診日】に変更しますか？");
-              if (!ok) return;
-            }
-          }
+        if (isAnyClosed) {
+          await api("/leaves?date=eq." + ds + "&name=in.(__CLOSED_AM__,__CLOSED_PM__)", { method: "DELETE" });
+          await api("/closed_days?on_conflict=date", { method: "POST", headers: { "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify({ date: ds, is_closed: false }) });
+          await loadAll();
+          openDay(ds);
+        } else {
+          if (optBox) optBox.style.display = (optBox.style.display === "flex") ? "none" : "flex";
         }
-        await api("/closed_days?on_conflict=date", { method: "POST", headers: { "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify({ date: ds, is_closed: nextClosed }) });
-        await loadAll();
-        openDay(ds);
       };
       renderDayModalLists();
       document.getElementById("day-modal").style.display = "flex";
     }
+
      
              // ここから i-14
     var pendingFileData = "", pendingFileName = "";
