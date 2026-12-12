@@ -6,20 +6,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>伝達・年休管理</title>
   <link rel="apple-touch-icon" id="app-icon">
+  <link rel="icon" type="image/png" id="tab-icon">
   <script>
-    setTimeout(function(){
+    (function(){
       var c = document.createElement("canvas"); c.width = c.height = 512;
       var x = c.getContext("2d");
       var g = x.createLinearGradient(0, 0, 0, 512);
       g.addColorStop(0, "#74ebd5"); g.addColorStop(0.5, "#b8c6db"); g.addColorStop(1, "#ff9a9e");
       x.fillStyle = g; x.fillRect(0, 0, 512, 512);
-      x.fillStyle = "#ffffff"; x.font = "900 185px sans-serif";
+      x.fillStyle = "#ffffff"; x.font = "900 210px sans-serif";
       x.textAlign = "center"; x.textBaseline = "middle";
-      x.shadowColor = "rgba(80,20,60,0.28)"; x.shadowBlur = 18; x.shadowOffsetY = 8;
+      x.shadowColor = "rgba(80,20,60,0.35)"; x.shadowBlur = 16; x.shadowOffsetY = 6;
       x.fillText("291", 256, 268);
-      document.getElementById("app-icon").href = c.toDataURL("image/png");
-    }, 500);
+      var url = c.toDataURL("image/png");
+      document.getElementById("app-icon").href = url;
+      document.getElementById("tab-icon").href = url;
+    })();
   </script>
+
+
 
   <!-- ここから i-2 -->
   <style>
@@ -185,12 +190,13 @@
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:6px;">
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px; white-space:nowrap; flex-shrink:0;">再認証</button>
       <div class="ver-foot" style="margin:0; line-height:1.3; flex:1; min-width:0; text-align:center;">
-        <div style="font-size:11px;">Ver.3.3.9</div>
+        <div style="font-size:11px;">Ver.3.4.9</div>
         <div style="font-size:8.5px; white-space:nowrap; letter-spacing:-0.3px;">© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       </div>
       <button type="button" class="btn btn-sm" id="open-owner" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px; white-space:nowrap; flex-shrink:0;">管理画面</button>
     </div>
   </div>
+
 
 
 
