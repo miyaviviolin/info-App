@@ -193,13 +193,12 @@
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:6px;">
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px; white-space:nowrap; flex-shrink:0;">再認証</button>
       <div class="ver-foot" style="margin:0; line-height:1.3; flex:1; min-width:0; text-align:center;">
-        <div style="font-size:11px;">Ver.3.5.0</div>
+        <div style="font-size:11px;">Ver.3.5.1</div>
         <div style="font-size:8.5px; white-space:nowrap; letter-spacing:-0.3px;">© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       </div>
       <button type="button" class="btn btn-sm" id="open-owner" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px; white-space:nowrap; flex-shrink:0;">管理画面</button>
     </div>
   </div>
-
 
 
 
@@ -558,7 +557,6 @@
         times.map(function(t){ return '<option value="' + t + '"' + (val === t ? " selected" : "") + '>' + (t || "--:--") + '</option>'; }).join("") +
       '</select>';
     }
-
     function renderStaff(forceOwnerList) {
       var uSel = document.getElementById("user-select"), prev = uSel.value || localStorage.getItem("me") || "";
       uSel.innerHTML = staffs.map(function(s){ return '<option value="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + '</option>'; }).join("");
@@ -575,10 +573,15 @@
         if (s.name === "ふくい" || s.name === "福井") return false;
         return true;
       });
-      document.getElementById("leave-staff").innerHTML = leaveCandidates.map(function(s){
+      var lSel = document.getElementById("leave-staff");
+      var prevLeaveStaff = lSel ? lSel.value : "";
+      lSel.innerHTML = leaveCandidates.map(function(s){
         var rTxt = s.role && ROLE_LABELS[s.role] ? " [" + ROLE_LABELS[s.role] + "]" : "";
         return '<option value="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + rTxt + '</option>';
       }).join("");
+      if (prevLeaveStaff && leaveCandidates.some(function(s){ return s.name === prevLeaveStaff; })) {
+        lSel.value = prevLeaveStaff;
+      }
 
       var ownerModal = document.getElementById("owner-modal");
       var isOwnerOpen = ownerModal && ownerModal.style.display === "flex";
