@@ -165,14 +165,15 @@
 
     <div class="search-panel no-print">
       <div class="search-row">
-        <input type="text" id="memo-search-input" placeholder="🔍 過去の伝達を検索（スペース区切りで複数語OK）" oninput="renderMemoSearchResults()">
+        <input type="text" id="memo-search-input" placeholder="🔍 過去の伝達を検索（スペース区切りで複数語OK）" oninput="onMemoSearchInput()">
         <button type="button" class="btn btn-mode-toggle" id="memo-search-mode-btn" onclick="toggleMemoSearchMode()">AND検索（すべて含む）</button>
         <button type="button" class="btn btn-sm" id="memo-search-clear-btn" style="display:none; background:#edf2f7;" onclick="clearMemoSearch()">クリア</button>
       </div>
       <div id="memo-search-results"></div>
     </div>
 
-    <div class="card">
+
+        <div class="card">
       <div class="cal-head">
         <button class="btn" id="prev-m">◀ 前月</button>
         <div style="display:flex; align-items:center; gap:8px;">
@@ -187,16 +188,19 @@
         <span class="lv-tag lv-dh-part" style="padding:2px 6px;">パDH</span>
         <span class="lv-tag lv-da-full" style="padding:2px 6px;">社員DA</span>
         <span class="lv-tag lv-da-part" style="padding:2px 6px;">パDA・受付</span>
-        <span class="memo-cnt" style="padding:2px 7px;">1</span><span style="font-size:10px; color:#4a5568; margin-left:-3px;">伝達件数</span>
+        <span class="memo-cnt" style="padding:2px 7px;">1</span>
+        <span style="font-size:10px; color:#4a5568; margin-left:-3px;">伝達件数</span>
       </div>
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:6px;">
-      <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px; white-space:nowrap; flex-shrink:0;">再認証</button>
+      <button type="button" class="btn btn-sm" onclick="openClinicReauth()"
+        style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px; white-space:nowrap; flex-shrink:0;">再認証</button>
       <div class="ver-foot" style="margin:0; line-height:1.3; flex:1; min-width:0; text-align:center;">
-        <div style="font-size:11px;">Ver.3.5.1</div>
+        <div style="font-size:11px;">Ver.3.5.2</div>
         <div style="font-size:8.5px; white-space:nowrap; letter-spacing:-0.3px;">© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       </div>
-      <button type="button" class="btn btn-sm" id="open-owner" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px; white-space:nowrap; flex-shrink:0;">管理画面</button>
+      <button type="button" class="btn btn-sm" id="open-owner"
+        style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px; white-space:nowrap; flex-shrink:0;">管理画面</button>
     </div>
   </div>
 
@@ -460,33 +464,68 @@
    
     // ここから i-9
     var isLoadingAll = false;
-    async function loadAll() {
+    var masterLoaded = false;
+    var searchedAllMemos = new Array();
+
+    function getRecentCutoffStr() {
+      var d = new Date();
+      d.setMonth(d.getMonth() - 3);
+      return d.getFullYear() + "-" +
+        String(d.getMonth() + 1).padStart(2, "0") + "-" +
+        String(d.getDate()).padStart(2, "0");
+    }
+
+    function mergeMemoLists(baseList, extraList) {
+      var map = new Map();
+      baseList.forEach(function(m) {
+        if (m && m.id !== undefined) map.set(m.id, m);
+      });
+      extraList.forEach(function(m) {
+        if (m && m.id !== undefined && !map.has(m.id)) {
+          map.set(m.id, m);
+        }
+      });
+      return Array.from(map.values());
+    }
+    async function loadAll(forceMaster) {
       if (!getClinicPass()) return;
       if (isLoadingAll) return;
       isLoadingAll = true;
       try {
-        var r1 = await api("/staff?order=id.asc");
-        if (!r1.ok) throw new Error(await r1.text());
-        staffs = await r1.json();
+        if (!masterLoaded || forceMaster) {
+          var r1 = await api("/staff?select=id,name,role,birthday,work_start,work_end&order=id.asc");
+          if (!r1.ok) throw new Error(await r1.text());
+          staffs = await r1.json();
 
-        var r2 = await api("/leaves?select=*");
-        leaves = r2.ok ? await r2.json() : [];
-
-        var r3 = await api("/memos?select=id,date,author,content,is_important,read_by,file_name&order=is_important.desc,id.desc");
-        if (!r3.ok) {
-          r3 = await api("/memos?order=is_important.desc,id.desc");
+          var r4 = await api("/closed_days?select=date,is_closed");
+          customClosed = {};
+          if (r4.ok) {
+            (await r4.json()).forEach(function(x) {
+              Reflect.set(customClosed, x.date, x.is_closed);
+            });
+          }
+          masterLoaded = true;
         }
-        memos = r3.ok ? await r3.json() : [];
 
-        var r4 = await api("/closed_days?select=*");
-        customClosed = {};
-        if (r4.ok) (await r4.json()).forEach(function(x){ customClosed[x.date] = x.is_closed; });
+        var cutoff = getRecentCutoffStr();
+        var r2 = await api("/leaves?select=id,date,name,type&date=gte." + cutoff);
+        leaves = r2.ok ? await r2.json() : new Array();
 
-        renderStaff(); renderCal(); renderSelectedDayPanel(); checkBday();
-        if (typeof renderMemoSearchResults === "function" && document.getElementById("memo-search-input") && document.getElementById("memo-search-input").value.trim()) {
+        var memoCols = "id,date,author,content,is_important,read_by,file_name";
+        var r3 = await api("/memos?select=" + memoCols + "&date=gte." + cutoff + "&order=is_important.desc,id.desc");
+        var recentMemos = r3.ok ? await r3.json() : new Array();
+        memos = mergeMemoLists(recentMemos, searchedAllMemos);
+        renderStaff();
+        renderCal();
+        renderSelectedDayPanel();
+        checkBday();
+        var sInp = document.getElementById("memo-search-input");
+        if (typeof renderMemoSearchResults === "function" && sInp && sInp.value.trim()) {
           renderMemoSearchResults();
         }
-        if (document.getElementById("day-modal").style.display === "flex") renderDayModalLists();
+        if (document.getElementById("day-modal").style.display === "flex") {
+          renderDayModalLists();
+        }
         document.getElementById("status").innerText = "";
       } catch (e) {
         document.getElementById("status").innerText = "通信エラー: " + e.message;
@@ -494,7 +533,15 @@
         isLoadingAll = false;
       }
     }
-    loadAll(); setInterval(loadAll, 8000);
+
+    loadAll(true);
+    setInterval(function() {
+      if (document.hidden) return;
+      loadAll(false);
+    }, 20000);
+    document.addEventListener("visibilitychange", function() {
+      if (!document.hidden) loadAll(true);
+    });
 
 
 
@@ -632,7 +679,7 @@
  
     // ここから i-11
     function getReadersList(m) {
-      if (!m || !m.read_by) return [];
+      if (!m || !m.read_by) return new Array();
       if (Array.isArray(m.read_by)) return m.read_by.filter(Boolean);
       return String(m.read_by).split(",").filter(Boolean);
     }
@@ -647,13 +694,17 @@
     function dataUrlToBlobUrl(dataUrl, fallbackMime) {
       try {
         var parts = dataUrl.split(",");
-        var mimeMatch = parts[0].match(/:(.*?);/);
-        var mime = mimeMatch ? mimeMatch[1] : (fallbackMime || "application/pdf");
-        var bin = atob(parts[1]);
+        var headPart = parts.at(0) || "";
+        var bodyPart = parts.at(1) || "";
+        var mimeMatch = headPart.match(/:(.*?);/);
+        var mime = mimeMatch ? mimeMatch.at(1) : (fallbackMime || "application/pdf");
+        var bin = atob(bodyPart);
         var len = bin.length;
         var arr = new Uint8Array(len);
-        for (var i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
-        var blob = new Blob([arr], { type: mime });
+        for (var i = 0; i < len; i++) {
+          arr.fill(bin.charCodeAt(i), i, i + 1);
+        }
+        var blob = new Blob(new Array(arr), { type: mime });
         return URL.createObjectURL(blob);
       } catch (e) {
         return dataUrl;
@@ -670,10 +721,8 @@
         currentAttachBlobUrl = "";
       }
     }
-
-
-          async function openAttachment(idx) {
-      var m = memos[idx];
+    async function openAttachment(idx) {
+      var m = memos.at(idx);
       if (!m) return;
       var modal = document.getElementById("attach-viewer-modal");
       var titleEl = document.getElementById("attach-viewer-title");
@@ -691,8 +740,9 @@
         var res = await api("/memos?id=eq." + m.id + "&select=file_data,file_name");
         if (res.ok) {
           var rows = await res.json();
-          if (rows && rows[0]) {
-            src = rows[0].file_data || "";
+          var firstRow = rows.at(0);
+          if (firstRow) {
+            src = firstRow.file_data || "";
             m.file_data = src;
           }
         }
@@ -702,7 +752,9 @@
         return;
       }
 
-      var isPdf = (src.indexOf("data:application/pdf") === 0 || fName.toLowerCase().indexOf(".pdf") !== -1 || src.toLowerCase().indexOf(".pdf") !== -1);
+      var isPdf = (src.indexOf("data:application/pdf") === 0 ||
+        fName.toLowerCase().indexOf(".pdf") !== -1 ||
+        src.toLowerCase().indexOf(".pdf") !== -1);
 
       if (currentAttachBlobUrl) {
         try { URL.revokeObjectURL(currentAttachBlobUrl); } catch (e) {}
@@ -713,9 +765,7 @@
         viewUrl = dataUrlToBlobUrl(src, isPdf ? "application/pdf" : "image/jpeg");
         if (viewUrl !== src) currentAttachBlobUrl = viewUrl;
       }
-
       if (extEl) extEl.href = viewUrl;
-
       if (isPdf) {
         bodyEl.innerHTML =
           '<object data="' + viewUrl + '#view=FitH" type="application/pdf" style="width:100%; height:100%; min-height:calc(100dvh - 54px); border:none; background:#fff;">' +
@@ -726,9 +776,7 @@
           '<img src="' + viewUrl + '" style="width:100%; max-width:1000px; height:auto; display:block; margin:auto;">';
       }
     }
-
-
-          function renderMemoCardHtml(m) {
+    function renderMemoCardHtml(m) {
       var me = document.getElementById("user-select").value;
       var readers = getReadersList(m);
       var isRead = me && readers.indexOf(me) !== -1;
@@ -759,27 +807,27 @@
 
     function renderSelectedDayPanel() {
       var p = selDate.split("-").map(Number);
-      var dows = ["日","月","火","水","木","金","土"];
-      var dow = dows[new Date(p[0], p[1]-1, p[2]).getDay()];
+      var dows = new Array("日", "月", "火", "水", "木", "金", "土");
+      var dow = dows.at(new Date(p.at(0), p.at(1) - 1, p.at(2)).getDay());
       var isToday = (selDate === getTodayStr());
-      document.getElementById("sel-date-heading").innerText = (isToday ? "📢 本日の伝達（" : "📅 選択日の伝達（") + p[1] + "/" + p[2] + " " + dow + "）";
-      var list = memos.filter(function(m){ return memoMatchesDate(m, selDate); });
+      document.getElementById("sel-date-heading").innerText =
+        (isToday ? "📢 本日の伝達（" : "📅 選択日の伝達（") + p.at(1) + "/" + p.at(2) + " " + dow + "）";
+      var list = memos.filter(function(m) { return memoMatchesDate(m, selDate); });
       document.getElementById("sel-day-memos").innerHTML = list.length
         ? list.map(renderMemoCardHtml).join("")
         : '<div style="text-align:center; font-size:12px; color:#718096; padding:6px;">この日の伝達事項はありません</div>';
     }
 
-        function printSelectedDayMemos() {
-      var list = memos.filter(function(m){ return memoMatchesDate(m, selDate); });
+    function printSelectedDayMemos() {
+      var list = memos.filter(function(m) { return memoMatchesDate(m, selDate); });
       if (!list.length) {
         alert("選択中の日には印刷する伝達事項がありません。");
         return;
       }
       window.print();
     }
-
-
-          var memoSearchMode = "AND";
+    var memoSearchMode = "AND";
+    var memoSearchTimer = null;
 
     function normalizeSearchStr(s) {
       return String(s || "").replace(/[Ａ-Ｚａ-ｚ０-９]/g, function(c) {
@@ -794,20 +842,48 @@
         btn.innerText = (memoSearchMode === "AND") ? "AND検索（すべて含む）" : "OR検索（いずれか含む）";
         btn.classList.toggle("or-mode", memoSearchMode === "OR");
       }
-      renderMemoSearchResults();
+      onMemoSearchInput();
     }
 
     function clearMemoSearch() {
       var inp = document.getElementById("memo-search-input");
       if (inp) inp.value = "";
+      searchedAllMemos = new Array();
       renderMemoSearchResults();
+    }
+
+    function onMemoSearchInput() {
+      clearTimeout(memoSearchTimer);
+      var inp = document.getElementById("memo-search-input");
+      var raw = inp ? inp.value.trim() : "";
+      if (!raw) {
+        searchedAllMemos = new Array();
+        renderMemoSearchResults();
+        return;
+      }
+      renderMemoSearchResults();
+      memoSearchTimer = setTimeout(async function() {
+        var terms = raw.split(/[\s　]+/).filter(Boolean);
+        if (!terms.length) return;
+        var firstTerm = encodeURIComponent(terms.at(0));
+        var memoCols = "id,date,author,content,is_important,read_by,file_name";
+        var qUrl = "/memos?select=" + memoCols +
+          "&or=(content.ilike.*" + firstTerm + "*,author.ilike.*" + firstTerm + "*,file_name.ilike.*" + firstTerm + "*)" +
+          "&order=date.desc,id.desc&limit=100";
+        var res = await api(qUrl);
+        if (res.ok) {
+          searchedAllMemos = await res.json();
+          memos = mergeMemoLists(memos, searchedAllMemos);
+          renderMemoSearchResults();
+        }
+      }, 300);
     }
 
     function jumpToMemoDate(ds) {
       if (!ds) return;
       var p = ds.split("-").map(Number);
-      curYear = p[0];
-      curMonth = p[1];
+      curYear = p.at(0);
+      curMonth = p.at(1);
       selDate = ds;
       renderCal();
       renderSelectedDayPanel();
@@ -842,9 +918,9 @@
           (m.date || "")
         );
         if (memoSearchMode === "AND") {
-          return terms.every(function(t){ return target.indexOf(t) !== -1; });
+          return terms.every(function(t) { return target.indexOf(t) !== -1; });
         } else {
-          return terms.some(function(t){ return target.indexOf(t) !== -1; });
+          return terms.some(function(t) { return target.indexOf(t) !== -1; });
         }
       });
 
@@ -860,14 +936,14 @@
         return;
       }
 
-      var dows = ["日","月","火","水","木","金","土"];
+      var dows = new Array("日", "月", "火", "水", "木", "金", "土");
       var maxShow = hits.slice(0, 30);
       resBox.innerHTML =
         '<div style="font-size:11px; font-weight:bold; color:#2b6cb0; margin-top:7px;">検索結果：' + hits.length + '件' + (hits.length > 30 ? '（最新30件を表示）' : '') + '（タップでその日へ移動）</div>' +
         maxShow.map(function(m) {
           var ds = m.date || getTodayStr();
           var p = ds.split("-").map(Number);
-          var dow = dows[new Date(p[0], p[1]-1, p[2]).getDay()];
+          var dow = dows.at(new Date(p.at(0), p.at(1) - 1, p.at(2)).getDay());
           var bodyTxt = m.content || m.text || m.body || m.message || "(添付ファイルのみ)";
           var authorTxt = m.author || m.sender || m.user_name || "スタッフ";
           var cls = "search-res-item" + (m.is_important ? " imp" : "");
@@ -956,14 +1032,16 @@
 
     // ここから i-13
     function renderDayModalLists() {
-      var dayMemos = memos.filter(function(m){ return memoMatchesDate(m, selDate); });
+      var dayMemos = memos.filter(function(m) { return memoMatchesDate(m, selDate); });
       var cntEl = document.getElementById("modal-memo-count");
       if (cntEl) cntEl.innerText = "（" + dayMemos.length + "件）";
       document.getElementById("modal-memo-list").innerHTML = dayMemos.length
         ? dayMemos.map(renderMemoCardHtml).join("")
         : '<div style="text-align:center; font-size:12px; color:#718096; padding:6px;">まだ伝達事項は登録されていません</div>';
-      var dayLvs = leaves.filter(function(l){ return l.date === selDate && l.name !== "__CLOSED_AM__" && l.name !== "__CLOSED_PM__"; });
-      document.getElementById("day-leave-list").innerHTML = dayLvs.map(function(l){
+      var dayLvs = leaves.filter(function(l) {
+        return l.date === selDate && l.name !== "__CLOSED_AM__" && l.name !== "__CLOSED_PM__";
+      });
+      document.getElementById("day-leave-list").innerHTML = dayLvs.map(function(l) {
         return '<div class="item-row"><span><strong>' + escapeHtml(l.name) + '</strong>（' + escapeHtml(l.type) + '）</span>' +
           '<button class="btn btn-danger" onclick="delLeave(' + l.id + ')">取消</button></div>';
       }).join("");
@@ -983,7 +1061,9 @@
         });
         if (hitPts.length > 0) {
           var modeLabel = mode === "FULL" ? "全日休診" : (mode === "AM" ? "午前のみ休診" : "午後のみ休診");
-          var sample = hitPts.slice(0, 5).map(function(a){ return "・" + a.start_time + " " + (a.patient_name || ""); }).join("\n");
+          var sample = hitPts.slice(0, 5).map(function(a) {
+            return "・" + a.start_time + " " + (a.patient_name || "");
+          }).join("\n");
           if (hitPts.length > 5) sample += "\n・ほか " + (hitPts.length - 5) + "名";
           var ok = confirm("⚠️ この日（" + ds + "）の該当時間帯にはまだ患者さんの予約が " + hitPts.length + "件 残っています！\n\n" + sample + "\n\n本当に【" + modeLabel + "】に変更しますか？");
           if (!ok) return;
@@ -991,22 +1071,29 @@
       }
       await api("/leaves?date=eq." + ds + "&name=in.(__CLOSED_AM__,__CLOSED_PM__)", { method: "DELETE" });
       if (mode === "FULL") {
-        await api("/closed_days?on_conflict=date", { method: "POST", headers: { "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify({ date: ds, is_closed: true }) });
+        await api("/closed_days?on_conflict=date", {
+          method: "POST",
+          headers: { "Prefer": "resolution=merge-duplicates" },
+          body: JSON.stringify({ date: ds, is_closed: true })
+        });
       } else {
-        await api("/closed_days?on_conflict=date", { method: "POST", headers: { "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify({ date: ds, is_closed: false }) });
+        await api("/closed_days?on_conflict=date", {
+          method: "POST",
+          headers: { "Prefer": "resolution=merge-duplicates" },
+          body: JSON.stringify({ date: ds, is_closed: false })
+        });
         var code = (mode === "AM") ? "__CLOSED_AM__" : "__CLOSED_PM__";
         var lbl = (mode === "AM") ? "午前休診" : "午後休診";
         await api("/leaves", { method: "POST", body: JSON.stringify({ date: ds, name: code, type: lbl }) });
       }
       document.getElementById("closed-opt-box").style.display = "none";
-      await loadAll();
+      await loadAll(true);
       openDay(ds);
     }
-
     function openDay(ds) {
       selDate = ds;
       var p = ds.split("-").map(Number);
-      var dow = new Date(p[0], p[1]-1, p[2]).getDay();
+      var dow = new Date(p.at(0), p.at(1) - 1, p.at(2)).getDay();
       var closed = isClosed(ds, dow);
       var halfType = closed ? "" : getHalfClosedType(ds);
       var isAnyClosed = closed || Boolean(halfType);
@@ -1021,8 +1108,12 @@
       tb.onclick = async function() {
         if (isAnyClosed) {
           await api("/leaves?date=eq." + ds + "&name=in.(__CLOSED_AM__,__CLOSED_PM__)", { method: "DELETE" });
-          await api("/closed_days?on_conflict=date", { method: "POST", headers: { "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify({ date: ds, is_closed: false }) });
-          await loadAll();
+          await api("/closed_days?on_conflict=date", {
+            method: "POST",
+            headers: { "Prefer": "resolution=merge-duplicates" },
+            body: JSON.stringify({ date: ds, is_closed: false })
+          });
+          await loadAll(true);
           openDay(ds);
         } else {
           if (optBox) optBox.style.display = (optBox.style.display === "flex") ? "none" : "flex";
@@ -1033,7 +1124,7 @@
     }
 
      
-             // ここから i-14
+    // ここから i-14
     var pendingFileData = "", pendingFileName = "";
     function updateMemoSubmitState() {
       var hasTxt = Boolean(document.getElementById("memo-text").value.trim());
@@ -1050,7 +1141,7 @@
     }
 
     function onSelectMemoFile(inp) {
-      var f = inp.files && inp.files[0];
+      var f = inp.files && inp.files.item(0);
       if (!f) return;
       pendingFileName = f.name;
       document.getElementById("memo-file-lbl").innerText = "読込中...";
@@ -1100,7 +1191,7 @@
           document.getElementById("owner-panel-box").style.display = "none";
         }
         document.getElementById("owner-modal").style.display = "flex";
-        if (!ownerUnlocked) setTimeout(function(){ document.getElementById("owner-id").focus(); }, 50);
+        if (!ownerUnlocked) setTimeout(function() { document.getElementById("owner-id").focus(); }, 50);
       };
     }
 
@@ -1116,9 +1207,16 @@
         alert("IDまたはPINが正しくありません");
       }
     }
-
-    document.getElementById("prev-m").onclick = function() { curMonth--; if(curMonth<1){curMonth=12;curYear--;} renderCal(); };
-    document.getElementById("next-m").onclick = function() { curMonth++; if(curMonth>12){curMonth=1;curYear++;} renderCal(); };
+    document.getElementById("prev-m").onclick = function() {
+      curMonth--;
+      if (curMonth < 1) { curMonth = 12; curYear--; }
+      renderCal();
+    };
+    document.getElementById("next-m").onclick = function() {
+      curMonth++;
+      if (curMonth > 12) { curMonth = 1; curYear++; }
+      renderCal();
+    };
     document.getElementById("this-m").onclick = function() {
       var now = new Date();
       curYear = now.getFullYear();
@@ -1127,7 +1225,9 @@
       renderCal();
       renderSelectedDayPanel();
     };
-    document.getElementById("close-day").onclick = function() { document.getElementById("day-modal").style.display="none"; };
+    document.getElementById("close-day").onclick = function() {
+      document.getElementById("day-modal").style.display = "none";
+    };
     document.getElementById("open-admin").onclick = function() {
       var me = document.getElementById("user-select").value || "";
       document.getElementById("edit-me-current").innerText = me || "未選択";
@@ -1135,7 +1235,9 @@
       document.getElementById("update-me-btn").disabled = true;
       document.getElementById("admin-modal").style.display = "flex";
     };
-    document.getElementById("close-admin").onclick = function() { document.getElementById("admin-modal").style.display="none"; };
+    document.getElementById("close-admin").onclick = function() {
+      document.getElementById("admin-modal").style.display = "none";
+    };
     document.getElementById("edit-me-name").oninput = function(e) {
       var me = document.getElementById("user-select").value || "";
       var v = e.target.value.trim();
@@ -1143,62 +1245,84 @@
     };
 
     document.getElementById("save-leave").onclick = async function() {
-      var name = document.getElementById("leave-staff").value, type = document.getElementById("leave-type").value;
+      var name = document.getElementById("leave-staff").value;
+      var type = document.getElementById("leave-type").value;
       if (!name) return alert("職員を先に登録してください");
-      var res = await api("/leaves", { method: "POST", body: JSON.stringify({ date: selDate, name: name, type: type }) });
+      var res = await api("/leaves", {
+        method: "POST",
+        body: JSON.stringify({ date: selDate, name: name, type: type })
+      });
       if (!res.ok) return alert("年休登録エラー: " + await res.text());
-      await loadAll();
+      await loadAll(false);
     };
-    async function delLeave(id) { await api("/leaves?id=eq." + id, { method: "DELETE" }); await loadAll(); }
+    async function delLeave(id) {
+      await api("/leaves?id=eq." + id, { method: "DELETE" });
+      await loadAll(false);
+    }
 
     document.getElementById("update-me-btn").onclick = async function() {
       var oldName = document.getElementById("user-select").value || "";
       var newName = document.getElementById("edit-me-name").value.trim();
       if (!oldName || !newName || oldName === newName) return;
-      if (staffs.some(function(s){ return s.name === newName; })) {
+      if (staffs.some(function(s) { return s.name === newName; })) {
         return alert("同じ名前の職員がすでに登録されています");
       }
-      var target = staffs.find(function(s){ return s.name === oldName; });
+      var target = staffs.find(function(s) { return s.name === oldName; });
       if (!target) return;
-      var res = await api("/staff?id=eq." + target.id, { method: "PATCH", body: JSON.stringify({ name: newName }) });
+      var res = await api("/staff?id=eq." + target.id, {
+        method: "PATCH",
+        body: JSON.stringify({ name: newName })
+      });
       if (!res.ok) return alert("名前変更エラー: " + await res.text());
-      await api("/leaves?name=eq." + encodeURIComponent(oldName), { method: "PATCH", body: JSON.stringify({ name: newName }) });
+      await api("/leaves?name=eq." + encodeURIComponent(oldName), {
+        method: "PATCH",
+        body: JSON.stringify({ name: newName })
+      });
       localStorage.setItem("me", newName);
       document.getElementById("user-select").value = newName;
       document.getElementById("edit-me-current").innerText = newName;
       document.getElementById("update-me-btn").disabled = true;
-      await loadAll();
+      await loadAll(true);
       alert("表示名を「" + newName + "」に変更しました！");
     };
 
     document.getElementById("add-staff").onclick = async function() {
       var name = document.getElementById("new-staff").value.trim();
       if (!name) return;
-      var res = await api("/staff", { method: "POST", body: JSON.stringify({ name: name }) });
+      var res = await api("/staff", {
+        method: "POST",
+        body: JSON.stringify({ name: name })
+      });
       if (!res.ok) return alert("登録エラー: " + await res.text());
       document.getElementById("new-staff").value = "";
       document.getElementById("add-staff").disabled = true;
-      await loadAll();
+      await loadAll(true);
       alert(name + " さんを登録しました！");
     };
     async function saveStaffBirthday(id, inp) {
-      var st = staffs.find(function(x){ return x.id === id; });
+      var st = staffs.find(function(x) { return x.id === id; });
       var prevIso = (st && st.birthday) ? st.birthday : "";
-      var raw = String(inp.value || "").replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).trim();
+      var raw = String(inp.value || "").replace(/[０-９]/g, function(c) {
+        return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
+      }).trim();
       if (!raw) {
         if (prevIso) await updateStaffField(id, "birthday", null);
         return;
       }
       var iso = "";
       if (/^\d{8}$/.test(raw)) {
-        iso = raw.slice(0,4) + "-" + raw.slice(4,6) + "-" + raw.slice(6,8);
+        iso = raw.slice(0, 4) + "-" + raw.slice(4, 6) + "-" + raw.slice(6, 8);
       } else {
         var m = raw.match(/^(\d{4})[\/\-\.年](\d{1,2})[\/\-\.月](\d{1,2})日?$/);
-        if (m) iso = m[1] + "-" + String(m[2]).padStart(2,"0") + "-" + String(m[3]).padStart(2,"0");
+        if (m) {
+          iso = m.at(1) + "-" + String(m.at(2)).padStart(2, "0") + "-" + String(m.at(3)).padStart(2, "0");
+        }
       }
-      var dObj = iso ? new Date(Number(iso.slice(0,4)), Number(iso.slice(5,7)) - 1, Number(iso.slice(8,10))) : null;
-      var isValid = dObj && dObj.getFullYear() === Number(iso.slice(0,4)) && (dObj.getMonth() + 1) === Number(iso.slice(5,7)) && dObj.getDate() === Number(iso.slice(8,10));
-      if (!isValid || Number(iso.slice(0,4)) < 1920 || Number(iso.slice(0,4)) > 2026) {
+      var dObj = iso ? new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) : null;
+      var isValid = dObj && dObj.getFullYear() === Number(iso.slice(0, 4)) &&
+        (dObj.getMonth() + 1) === Number(iso.slice(5, 7)) &&
+        dObj.getDate() === Number(iso.slice(8, 10));
+      if (!isValid || Number(iso.slice(0, 4)) < 1920 || Number(iso.slice(0, 4)) > 2026) {
         alert("誕生日は「19950711」または「1995/07/11」の形式で入力してください");
         inp.value = prevIso ? prevIso.replace(/-/g, "/") : "";
         return;
@@ -1206,14 +1330,26 @@
       inp.value = iso.replace(/-/g, "/");
       if (iso !== prevIso) await updateStaffField(id, "birthday", iso);
     }
+
     async function updateStaffField(id, field, val) {
-      var bodyObj = {}; bodyObj[field] = val;
-      var res = await api("/staff?id=eq." + id, { method: "PATCH", body: JSON.stringify(bodyObj) });
+      var bodyObj = {};
+      Reflect.set(bodyObj, field, val);
+      var res = await api("/staff?id=eq." + id, {
+        method: "PATCH",
+        body: JSON.stringify(bodyObj)
+      });
       if (!res.ok) return alert("更新エラー: " + await res.text());
-      await loadAll();
+      await loadAll(true);
       renderStaff(true);
     }
-    async function delStaff(id) { if(confirm("この職員を削除しますか？")) { await api("/staff?id=eq." + id, { method: "DELETE" }); await loadAll(); renderStaff(true); } }
+
+    async function delStaff(id) {
+      if (confirm("この職員を削除しますか？")) {
+        await api("/staff?id=eq." + id, { method: "DELETE" });
+        await loadAll(true);
+        renderStaff(true);
+      }
+    }
 
     document.getElementById("add-memo").onclick = async function() {
       var content = document.getElementById("memo-text").value.trim();
@@ -1224,7 +1360,7 @@
         author: author,
         content: content,
         is_important: document.getElementById("memo-imp").checked,
-        read_by: [author],
+        read_by: new Array(author),
         file_data: pendingFileData || null,
         file_name: pendingFileName || null
       };
@@ -1237,21 +1373,36 @@
       document.getElementById("memo-text").value = "";
       document.getElementById("memo-imp").checked = false;
       clearMemoFile();
-      await loadAll();
+      await loadAll(false);
     };
+
     async function markRead(id) {
-      var me = document.getElementById("user-select").value, m = memos.find(function(x){ return x.id === id; });
+      var me = document.getElementById("user-select").value;
+      var m = memos.find(function(x) { return x.id === id; });
       if (!me || !m) return;
       var arr = getReadersList(m);
       if (arr.indexOf(me) === -1) arr.push(me);
       var bodyVal = Array.isArray(m.read_by) ? arr : arr.join(",");
-      var res = await api("/memos?id=eq." + id, { method: "PATCH", body: JSON.stringify({ read_by: bodyVal }) });
+      var res = await api("/memos?id=eq." + id, {
+        method: "PATCH",
+        body: JSON.stringify({ read_by: bodyVal })
+      });
       if (!res.ok) {
-        await api("/memos?id=eq." + id, { method: "PATCH", body: JSON.stringify({ read_by: arr }) });
+        await api("/memos?id=eq." + id, {
+          method: "PATCH",
+          body: JSON.stringify({ read_by: arr })
+        });
       }
-      await loadAll();
+      await loadAll(false);
     }
-    async function delMemo(id) { if(confirm("削除しますか？")) { await api("/memos?id=eq." + id, { method: "DELETE" }); await loadAll(); } }
+
+    async function delMemo(id) {
+      if (confirm("削除しますか？")) {
+        searchedAllMemos = searchedAllMemos.filter(function(x) { return x.id !== id; });
+        await api("/memos?id=eq." + id, { method: "DELETE" });
+        await loadAll(false);
+      }
+    }
   </script>
 </body>
 </html>
