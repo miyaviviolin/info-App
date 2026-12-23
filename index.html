@@ -144,63 +144,97 @@
       <strong style="font-size:17px;">📋 伝達・年休管理</strong>
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
         <span style="font-size:12px; font-weight:bold;">表示者:</span>
-        <select id="user-select" style="width:auto; margin:0; padding:6px 10px;"></select>
+        <select id="user-select"
+          style="width:auto; margin:0; padding:6px 10px;"></select>
         <button class="btn" id="open-admin">⚙️ 職員登録</button>
       </div>
     </div>
 
     <div id="bday-area"></div>
-    <div id="status" style="color:#e53e3e; font-size:12px; font-weight:bold; text-align:center;"></div>
+    <div id="status"
+      style="color:#e53e3e; font-size:12px; font-weight:bold;
+             text-align:center;"></div>
 
     <div class="today-panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-        <strong id="sel-date-heading" style="font-size:15px; color:#285e61;"></strong>
-        <div class="no-print" style="display:flex; gap:6px; align-items:center;">
-          <button type="button" class="btn btn-sm" style="background:#edf2f7; border:1px solid #cbd5e0;" onclick="printSelectedDayMemos()">🖨 印刷</button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="openDay(selDate)">＋ この日に伝達・年休を登録</button>
+      <div style="display:flex; justify-content:space-between;
+                  align-items:center; margin-bottom:8px;
+                  flex-wrap:wrap; gap:6px;">
+        <strong id="sel-date-heading"
+          style="font-size:15px; color:#285e61;"></strong>
+        <div class="no-print"
+          style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn btn-sm"
+            style="background:#edf2f7; border:1px solid #cbd5e0;"
+            onclick="printSelectedDayMemos()">🖨 印刷</button>
+          <button type="button" class="btn btn-primary btn-sm"
+            onclick="openDay(selDate)">＋ この日に伝達・年休を登録</button>
         </div>
       </div>
       <div id="sel-day-memos"></div>
     </div>
-
     <div class="search-panel no-print">
       <div class="search-row">
-        <input type="text" id="memo-search-input" placeholder="🔍 過去の伝達を検索（スペース区切りで複数語OK）" oninput="onMemoSearchInput()">
-        <button type="button" class="btn btn-mode-toggle" id="memo-search-mode-btn" onclick="toggleMemoSearchMode()">AND検索（すべて含む）</button>
-        <button type="button" class="btn btn-sm" id="memo-search-clear-btn" style="display:none; background:#edf2f7;" onclick="clearMemoSearch()">クリア</button>
+        <input type="text" id="memo-search-input"
+          placeholder="🔍 過去の伝達を検索（スペース区切りで複数語OK）"
+          oninput="onMemoSearchInput()">
+        <button type="button" class="btn btn-mode-toggle"
+          id="memo-search-mode-btn" onclick="toggleMemoSearchMode()">
+          AND検索（すべて含む）
+        </button>
+        <button type="button" class="btn btn-sm" id="memo-search-clear-btn"
+          style="display:none; background:#edf2f7;"
+          onclick="clearMemoSearch()">クリア</button>
       </div>
       <div id="memo-search-results"></div>
     </div>
 
-
-        <div class="card">
+    <div class="card">
       <div class="cal-head">
         <button class="btn" id="prev-m">◀ 前月</button>
         <div style="display:flex; align-items:center; gap:8px;">
-          <strong id="m-title" style="font-size:21px; font-weight:900; color:#1a365d; letter-spacing:0.5px;"></strong>
+          <strong id="m-title"
+            style="font-size:21px; font-weight:900; color:#1a365d;
+                   letter-spacing:0.5px;"></strong>
           <button class="btn btn-primary btn-sm" id="this-m">今月</button>
         </div>
         <button class="btn" id="next-m">翌月 ▶</button>
       </div>
       <div class="grid" id="cal-grid"></div>
-      <div style="display:flex; justify-content:center; gap:6px; font-size:10.5px; font-weight:bold; margin-top:8px; flex-wrap:wrap; align-items:center;">
+      <div style="display:flex; justify-content:center; gap:6px;
+                  font-size:10.5px; font-weight:bold; margin-top:8px;
+                  flex-wrap:wrap; align-items:center;">
         <span class="lv-tag lv-dh-full" style="padding:2px 6px;">社員DH</span>
         <span class="lv-tag lv-dh-part" style="padding:2px 6px;">パDH</span>
         <span class="lv-tag lv-da-full" style="padding:2px 6px;">社員DA</span>
-        <span class="lv-tag lv-da-part" style="padding:2px 6px;">パDA・受付</span>
+        <span class="lv-tag lv-da-part"
+          style="padding:2px 6px;">パDA・受付</span>
         <span class="memo-cnt" style="padding:2px 7px;">1</span>
-        <span style="font-size:10px; color:#4a5568; margin-left:-3px;">伝達件数</span>
+        <span style="font-size:10px; color:#4a5568; margin-left:-3px;">
+          伝達件数
+        </span>
       </div>
     </div>
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:6px;">
+    <div style="display:flex; justify-content:space-between;
+                align-items:center; margin-top:8px; gap:6px;">
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()"
-        style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px; white-space:nowrap; flex-shrink:0;">再認証</button>
-      <div class="ver-foot" style="margin:0; line-height:1.3; flex:1; min-width:0; text-align:center;">
-        <div style="font-size:11px;">Ver.3.5.2</div>
-        <div style="font-size:8.5px; white-space:nowrap; letter-spacing:-0.3px;">© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+        style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px;
+               padding:4px 8px; white-space:nowrap; flex-shrink:0;">
+        再認証
+      </button>
+      <div class="ver-foot"
+        style="margin:0; line-height:1.3; flex:1; min-width:0;
+               text-align:center;">
+        <div style="font-size:11px;">Ver.3.6.0</div>
+        <div style="font-size:8.5px; white-space:nowrap;
+                    letter-spacing:-0.3px;">
+          © 2026 Fukui Dental Clinic. All Rights Reserved.
+        </div>
       </div>
       <button type="button" class="btn btn-sm" id="open-owner"
-        style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:4px 8px; white-space:nowrap; flex-shrink:0;">管理画面</button>
+        style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px;
+               padding:4px 8px; white-space:nowrap; flex-shrink:0;">
+        管理画面
+      </button>
     </div>
   </div>
 
@@ -433,7 +467,27 @@
       
   
     // ここから i-8
-    fetch("https://" + "holidays-jp.github.io" + "/api/v1/date.json").then(function(r){ return r.json(); }).then(function(d){ holidays = d; renderCal(); }).catch(function(){});
+    (function loadHolidaysCached() {
+      var cacheKey = "fdc_holidays_cache_v1";
+      var tsKey = "fdc_holidays_ts_v1";
+      var now = Date.now();
+      var savedTs = Number(localStorage.getItem(tsKey) || 0);
+      var savedJson = localStorage.getItem(cacheKey);
+      if (savedJson && (now - savedTs) < 30 * 86400000) {
+        try {
+          holidays = JSON.parse(savedJson);
+          return;
+        } catch (e) {}
+      }
+      fetch("https://" + "holidays-jp.github.io" + "/api/v1/date.json")
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+          holidays = d;
+          localStorage.setItem(cacheKey, JSON.stringify(d));
+          localStorage.setItem(tsKey, String(Date.now()));
+          if (typeof renderCal === "function") renderCal();
+        }).catch(function() {});
+    })();
 
     function api(path, opt) {
       opt = opt || {};
@@ -443,22 +497,37 @@
         "Content-Type": "application/json",
         "x-clinic-pass": getClinicPass()
       };
-      if (opt.headers) { for (var k in opt.headers) h[k] = opt.headers[k]; }
+      if (opt.headers) {
+        for (var k in opt.headers) {
+          Reflect.set(h, k, Reflect.get(opt.headers, k));
+        }
+      }
       opt.headers = h;
       return fetch(SB_URL + path, opt);
     }
-
     function escapeHtml(s) {
-      return String(s || "").replace(/[&<>"']/g, function(m){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]; });
+      return String(s || "").replace(/[&<>"']/g, function(m) {
+        var map = {
+          "&": "&amp;", "<": "&lt;", ">": "&gt;",
+          '"': "&quot;", "'": "&#039;"
+        };
+        return Reflect.get(map, m) || m;
+      });
     }
 
     function formatLeaveBadge(lv) {
-      var shortType = (lv.type === "午前休") ? "(AM)" : (lv.type === "午後休" ? "(PM)" : "");
+      var shortType = (lv.type === "午前休")
+        ? "(AM)"
+        : (lv.type === "午後休" ? "(PM)" : "");
       return lv.name + shortType;
     }
 
-    document.getElementById("memo-text").oninput = function(e) { document.getElementById("add-memo").disabled = !e.target.value.trim(); };
-    document.getElementById("new-staff").oninput = function(e) { document.getElementById("add-staff").disabled = !e.target.value.trim(); };
+    document.getElementById("memo-text").oninput = function(e) {
+      document.getElementById("add-memo").disabled = !e.target.value.trim();
+    };
+    document.getElementById("new-staff").oninput = function(e) {
+      document.getElementById("add-staff").disabled = !e.target.value.trim();
+    };
 
 
    
@@ -466,7 +535,34 @@
     var isLoadingAll = false;
     var masterLoaded = false;
     var searchedAllMemos = new Array();
+    var lastPollSnapshot = "";
 
+    function isAnyModalOpenForPoll() {
+      var ids = new Array(
+        "day-modal", "admin-modal", "owner-modal",
+        "attach-viewer-modal", "clinic-auth-modal"
+      );
+      return ids.some(function(id) {
+        var el = document.getElementById(id);
+        return el && el.style.display === "flex";
+      });
+    }
+
+    function isClinicActiveHours() {
+      var now = new Date();
+      var mins = now.getHours() * 60 + now.getMinutes();
+      return mins >= (7 * 60 + 30) && mins <= (20 * 60);
+    }
+
+    function isTodayClosedForPoll() {
+      var todayStr = getTodayStr();
+      if (customClosed.hasOwnProperty(todayStr)) {
+        return Boolean(Reflect.get(customClosed, todayStr));
+      }
+      var p = todayStr.split("-").map(Number);
+      var dow = new Date(p.at(0), p.at(1) - 1, p.at(2)).getDay();
+      return dow === 0 || dow === 3 || Boolean(Reflect.get(holidays, todayStr));
+    }
     function getRecentCutoffStr() {
       var d = new Date();
       d.setMonth(d.getMonth() - 3);
@@ -493,7 +589,8 @@
       isLoadingAll = true;
       try {
         if (!masterLoaded || forceMaster) {
-          var r1 = await api("/staff?select=id,name,role,birthday,work_start,work_end&order=id.asc");
+          var sCols = "id,name,role,birthday,work_start,work_end";
+          var r1 = await api("/staff?select=" + sCols + "&order=id.asc");
           if (!r1.ok) throw new Error(await r1.text());
           staffs = await r1.json();
 
@@ -508,27 +605,46 @@
         }
 
         var cutoff = getRecentCutoffStr();
-        var r2 = await api("/leaves?select=id,date,name,type&date=gte." + cutoff);
-        leaves = r2.ok ? await r2.json() : new Array();
+        var r2 = await api(
+          "/leaves?select=id,date,name,type&date=gte." + cutoff
+        );
+        var nextLeaves = r2.ok ? await r2.json() : new Array();
 
         var memoCols = "id,date,author,content,is_important,read_by,file_name";
-        var r3 = await api("/memos?select=" + memoCols + "&date=gte." + cutoff + "&order=is_important.desc,id.desc");
+        var r3 = await api(
+          "/memos?select=" + memoCols + "&date=gte." + cutoff +
+          "&order=is_important.desc,id.desc"
+        );
         var recentMemos = r3.ok ? await r3.json() : new Array();
-        memos = mergeMemoLists(recentMemos, searchedAllMemos);
+        var nextMemos = mergeMemoLists(recentMemos, searchedAllMemos);
+
+        var snap = JSON.stringify({
+          l: nextLeaves, m: nextMemos, s: staffs, c: customClosed
+        });
+        if (!forceMaster && snap === lastPollSnapshot) {
+          document.getElementById("status").innerText = "";
+          return;
+        }
+        lastPollSnapshot = snap;
+        leaves = nextLeaves;
+        memos = nextMemos;
         renderStaff();
         renderCal();
         renderSelectedDayPanel();
         checkBday();
         var sInp = document.getElementById("memo-search-input");
-        if (typeof renderMemoSearchResults === "function" && sInp && sInp.value.trim()) {
+        if (typeof renderMemoSearchResults === "function" &&
+            sInp && sInp.value.trim()) {
           renderMemoSearchResults();
         }
-        if (document.getElementById("day-modal").style.display === "flex") {
+        var dayM = document.getElementById("day-modal");
+        if (dayM && dayM.style.display === "flex") {
           renderDayModalLists();
         }
         document.getElementById("status").innerText = "";
       } catch (e) {
-        document.getElementById("status").innerText = "通信エラー: " + e.message;
+        document.getElementById("status").innerText =
+          "通信エラー: " + e.message;
       } finally {
         isLoadingAll = false;
       }
@@ -537,11 +653,15 @@
     loadAll(true);
     setInterval(function() {
       if (document.hidden) return;
+      if (isAnyModalOpenForPoll()) return;
+      if (!isClinicActiveHours()) return;
+      if (isTodayClosedForPoll()) return;
       loadAll(false);
-    }, 20000);
+    }, 45000);
     document.addEventListener("visibilitychange", function() {
-      if (!document.hidden) loadAll(true);
+      if (!document.hidden && !isAnyModalOpenForPoll()) loadAll(true);
     });
+
 
 
 
